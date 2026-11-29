@@ -246,6 +246,7 @@ function renderHome() {
       h('div', { class: 'team-title' }, 'Моя команда букв'),
       learned.length ? teamStrip(learned) : h('p', { class: 'muted' }, 'Пройди первый урок, и в команде появятся гласные A O E I U.')),
     h('section', { class: 'games' },
+      h('a', { class: 'game-card', href: '#/maze' }, h('span', { class: 'gc-icon' }, '🦊'), h('b', null, 'Лабиринт Лисы'), h('span', null, 'Собери слово из букв в лесу')),
       h('a', { class: 'game-card', href: '#/cubes' }, h('span', { class: 'gc-icon' }, '🎲'), h('b', null, 'Кубики со слогами'), h('span', null, 'Крути кубики и собирай слова')),
       h('a', { class: 'game-card', href: '#/alphabet' }, h('span', { class: 'gc-icon' }, '🔤'), h('b', null, 'Английский алфавит'), h('span', null, 'Все 26 букв и их названия')),
       h('a', { class: 'game-card', href: '#/profile' }, h('span', { class: 'gc-icon' }, '🏅'), h('b', null, 'Личный кабинет'), h('span', null, 'Звёзды, уроки, мотивация и реакция'))),
@@ -375,13 +376,19 @@ function insertPoem(lesson, steps) {
   const hello = poemStep(window.POEMS && window.POEMS[1]);
   if (hello) out.push(hello);
   out.push(...steps);
-  if (lesson.id !== 1) {
-    const own = poemStep(window.POEMS && window.POEMS[lesson.id]);
-    if (own) out.push(own);
+  const ownEn = lesson.id !== 1 ? (window.POEMS && window.POEMS[lesson.id]) : null;
+  const ownRu = window.POEMS_RU && window.POEMS_RU[lesson.id];
+  if (ownEn) out.push(poemStep(ownEn));
+  if (ownRu) out.push(poemStep(ownRu));
+  const huntEn = ownEn || (lesson.id === 1 ? window.POEMS[1] : null);
+  if (huntEn && ownRu && typeof Ex.poemHunt === 'function') {
+    out.push({
+      title: 'Слово с Лисой',
+      render: (ctx) => (typeof Ex.poemFoxLexis === 'function'
+        ? Ex.poemFoxLexis(huntEn, ownRu, ctx, lesson.id)
+        : Ex.poemHunt(huntEn, ownRu, ctx, lesson.id)),
+    });
   }
-  const ruPoem = window.POEMS_RU && (window.POEMS_RU[lesson.id] || window.POEMS_RU[1]);
-  const ru = poemStep(ruPoem, { closing: true });
-  if (ru) out.push(ru);
   return out;
 }
 
@@ -678,9 +685,10 @@ function renderPlayer(kind, id) {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (typeof VowelAudio !== 'undefined') VowelAudio.stop();
     if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
-    if (typeof PoemPlayer !== 'undefined') PoemPlayer.stop();
-    if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
     const s = steps[step];
+    const poemScreen = s.title === POEM_STEP_TITLE;
+    if (typeof PoemPlayer !== 'undefined') PoemPlayer.stop({ keepForest: poemScreen });
+    if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
     progress.firstChild.style.width = `${(step / steps.length) * 100}%`;
     dots.textContent = `Шаг ${step + 1} из ${steps.length}: ${s.title}`;
     stepTitle.textContent = s.title;
@@ -758,13 +766,16 @@ function cubeLetterOnCube(letter) {
 
 function cubeSyllableFaces(letter, syllables) {
   const pool = syllables.filter((s) => (letter.en === 'QU' ? s.en === 'QU' : s.en[0] === letter.en));
-  return pool.map((s) => ({ ...s, audio: s.audio || syllableAudioClip(s.en) }));
+  return pool.map((s) => ({
+    ...s,
+    audio: isEnglishQu(s.en) ? null : (s.audio || syllableAudioClip(s.en)),
+  }));
 }
 
 function cubeSyllableMode() {
   const cubes = BOOK.lessons.filter((l) => l.id > 1).flatMap((l) => l.letters.filter(cubeLetterOnCube).map((letter) => {
     const faces = cubeSyllableFaces(letter, l.syllables);
-    const lone = { en: letter.en, ru: letter.ru, audio: syllableAudioClip(letter.en) };
+    const lone = { en: letter.en, ru: letter.ru, audio: isEnglishQu(letter.en) ? null : syllableAudioClip(letter.en) };
     return { letter: letter.en, ru: letter.ru, faces: [...faces, lone], lesson: l.id };
   }));
   let currentCube = cubes[0];
@@ -943,6 +954,13 @@ function cubePrintMode() {
     })));
 }
 
+function renderFoxMazePage() {
+  host().replaceChildren(h('div', { class: 'page' },
+    h('div', { class: 'player-head' }, h('a', { class: 'close', href: '#/' }, '✕'), h('div', { class: 'player-title' }, 'Лабиринт Лисы')),
+    h('p', { class: 'task' }, 'Лиса бежит по лесу. Собери буквы по порядку — получится английское слово!'),
+    window.FoxMaze ? window.FoxMaze.mount({ compact: false }) : h('p', { class: 'muted' }, 'Игра ещё загружается.')));
+}
+
 function renderCubes() {
   const modes = [
     { id: 'word', label: '🧩 Собери слово', render: cubeWordMode },
@@ -986,6 +1004,8 @@ function stopPlayback() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (typeof VowelAudio !== 'undefined') VowelAudio.stop();
   if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
+  if (typeof PoemPlayer !== 'undefined') PoemPlayer.stop();
+  if (typeof FoxMaze !== 'undefined' && FoxMaze.stopSong) FoxMaze.stopSong();
 }
 
 function show() {
@@ -995,6 +1015,7 @@ function show() {
   if (!playing) LessonTracker.abandon();
   if (kind === 'auth') renderAuth();
   else if (playing) renderPlayer(kind, id);
+  else if (kind === 'maze') renderFoxMazePage();
   else if (kind === 'cubes') renderCubes();
   else if (kind === 'alphabet') renderAlphabet();
   else if (kind === 'profile') renderProfile();

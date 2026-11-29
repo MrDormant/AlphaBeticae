@@ -100,6 +100,7 @@ const Speech = {
   },
   say(text, lang = 'en', opts = {}) {
     if (!('speechSynthesis' in window) || !Store.data.sound) return null;
+    if (lang === 'en' && /^\s*qu\.?\s*$/i.test(String(text || ''))) text = 'Q U';
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(lang === 'en' ? speakable(text) : text.toLowerCase());
     const v = this.pick(lang);
@@ -319,8 +320,13 @@ function playWordAudio(wd) {
 }
 
 /** Путь к клипу слога (l2/syl-na.m4a и т.д.) или гласной из урока 1. */
+function isEnglishQu(en) {
+  return String(en || '').replace(/[^A-Za-z]/g, '').toUpperCase() === 'QU';
+}
+
 function syllableAudioClip(en) {
   const key = String(en).toUpperCase();
+  if (isEnglishQu(key)) return 'l16/syl-qu-en.m4a';
   if (key.length === 1 && BOOK.lessons[0]?.letters) {
     const v = BOOK.lessons[0].letters.find((l) => l.en === key);
     if (v?.audio) return v.audio;
@@ -540,16 +546,48 @@ function hintListenButton(lesson) {
   }, '🔊', h('span', null, 'Запись'));
 }
 
+function playLetterHint(lesson, letter) {
+  if (lesson?.hintAudio && typeof ClipAudio !== 'undefined') {
+    const clips = Array.isArray(lesson.hintAudio) ? lesson.hintAudio : [lesson.hintAudio];
+    const clip = letter?.en === 'H' && clips.length > 1 ? clips[clips.length - 1] : clips[0];
+    ClipAudio.playThrough(`assets/audio/${clip}`);
+    return true;
+  }
+  if (letter?.ru) {
+    Speech.say(letter.ru.split(' / ')[0], 'ru');
+    return true;
+  }
+  return false;
+}
+
+function playLetterEnglish(letter, lesson) {
+  if (letter.en === 'QU') {
+    playSyllableEn('QU');
+    return;
+  }
+  if (letter.audio && typeof ClipAudio !== 'undefined') {
+    ClipAudio.play(`assets/audio/${letter.audio}`);
+    return;
+  }
+  if (playLetterHint(lesson, letter)) return;
+  Speech.say(letter.en, 'en');
+}
+
 Ex.letterIntro = (lesson, learned, ctx) => {
   ctx.done();
   return h('div', { class: 'letter-intro' },
-    h('div', { class: 'letter-cards' }, lesson.letters.map((l) => h('button', {
-      class: 'letter-card', type: 'button',
-      onclick: () => Speech.say(l.ru.split(' / ')[0], 'ru'),
+    h('div', { class: 'letter-cards' }, lesson.letters.map((l) => h('div', {
+      class: 'letter-card',
     },
-    h('div', { class: 'en-big' }, colorize(l.en.length > 1 ? l.en : l.en + l.en.toLowerCase())),
+    h('button', {
+      class: 'en-big letter-side', type: 'button', title: 'Английская буква',
+      onclick: () => playLetterEnglish(l, lesson),
+    }, colorize(l.en.length > 1 ? l.en : l.en + l.en.toLowerCase())),
     h('div', { class: 'arrow' }, '⇄'),
-    h('div', { class: 'ru-big' }, l.ru.length > 2 ? l.ru : l.ru + l.ru.toLowerCase())))),
+    h('button', {
+      class: 'ru-big letter-side', type: 'button', title: 'Русская буква',
+      onclick: () => playLetterHint(lesson, l),
+    }, l.ru.length > 2 ? l.ru : l.ru + l.ru.toLowerCase())))),
     h('p', { class: 'hint' }, lesson.hint, hintListenButton(lesson)),
     lesson.rule ? h('p', { class: 'rule' }, '💡 ', lesson.rule) : null,
     lesson.besideImage
@@ -575,7 +613,9 @@ Ex.syllableTable = (syllables, ctx) => {
       btn.classList.add('seen');
       seen.add(i);
       if (seen.size === syllables.length) ctx.done();
-      if (s.audio && typeof ClipAudio !== 'undefined') {
+      if (isEnglishQu(s.en)) {
+        playSyllableEn('QU');
+      } else if (s.audio && typeof ClipAudio !== 'undefined') {
         ClipAudio.play(`assets/audio/${s.audio}`);
       } else Speech.say(s.ru, 'ru');
     },
@@ -638,21 +678,21 @@ Ex.syllableQuiz = (lesson, ctx) => {
   const qs = sample(all, Math.min(5, all.length)).map((s, n) => {
     const others = sample(all.filter((x) => x !== s), 2);
     const opts = [s, ...others];
-    const clip = s.audio;
+    const enClip = isEnglishQu(s.en) ? 'l16/syl-qu-en.m4a' : s.audio;
     return n % 2 === 0
       ? {
         prompt: h('span', { class: 'q-big' }, colorize(s.en)),
         answer: s.en,
         say: s.en,
         sayLang: 'en',
-        sayAudio: clip,
+        sayAudio: enClip,
         options: opts.map((o) => ({ key: o.en, label: o.ru })),
       }
       : {
         prompt: h('span', null, 'Найди слог ', h('b', { class: 'q-big ru' }, s.ru)),
         say: s.ru,
         sayLang: 'ru',
-        sayAudio: clip,
+        sayAudio: s.audio,
         answer: s.en,
         options: opts.map((o) => ({ key: o.en, label: colorize(o.en) })),
         big: true,

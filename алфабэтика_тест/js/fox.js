@@ -57,7 +57,7 @@ const Fox = {
 
     for (const L of book.lessons) {
       for (const s of L.syllables || []) {
-        if (s.audio) {
+        if (s.audio && String(s.en || '').replace(/[^A-Za-z]/g, '').toUpperCase() !== 'QU') {
           out.push({
             kind: 'syl',
             ru: s.ru,
