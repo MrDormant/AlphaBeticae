@@ -106,6 +106,9 @@ export default defineConfig({
   publicDir: false,
   plugins: [react(), copyRuntime()],
   server: {
+    watch: {
+      ignored: ['**/pack/**', '**/dist/**', '**/.venv/**'],
+    },
     proxy: {
       '/api': 'http://127.0.0.1:8002',
     },

@@ -323,7 +323,6 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
   let finished = false;
   const foundIdx = new Set();
 
-  const hero = h('img', { class: 'fox-lexis-mascot', src: 'assets/img/fox-mascot.png', alt: 'Лиса' });
   const hint = h('p', { class: 'task' }, '');
   const enBtn = h('button', { class: 'poem-task-en', type: 'button' }, '');
   const say = h('p', { class: 'poem-task-say' }, '');
@@ -332,7 +331,6 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
   const poemBox = h('div', { class: 'poem-hunt-poem' });
   const counter = h('p', { class: 'poem-hunt-count' }, '');
   const wrap = h('div', { class: 'fox-lexis' },
-    h('div', { class: 'fox-lexis-hero' }, hero),
     hint,
     h('div', { class: 'poem-task-focus' }, enBtn),
     slots,
