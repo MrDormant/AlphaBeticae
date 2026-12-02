@@ -364,25 +364,36 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
   };
 
   const paintAbc = () => {
-    const need = lettersOf()[collected];
-    abcBox.replaceChildren(...FOX_ABC.split('').map((ch) => {
-      const target = phase === 'letters' && ch === need;
-      const btn = h('button', {
-        class: 'fox-abc-letter' + (target ? ' target' : ' dim'),
-        type: 'button',
-        'aria-label': ch,
-        onclick: () => onLetter(ch),
-      }, colorize(ch));
-      if (target) {
-        btn.append(h('img', {
-          class: 'fox-abc-hero',
-          src: 'assets/img/fox-mascot.png',
-          alt: '',
-        }));
-      }
-      return btn;
-    }));
-  };
+  const need = lettersOf()[collected];
+
+  abcBox.replaceChildren(...FOX_ABC.split('').map((ch) => {
+    const target = phase === 'letters' && ch === need;
+
+    const btn = h('button', {
+      class: 'fox-abc-letter' + (target ? ' target' : ' dim'),
+      type: 'button',
+      'aria-label': ch,
+      onclick: () => onLetter(ch),
+    }, colorize(ch));
+
+    if (target) {
+  const video = h('video', {
+    class: 'fox-abc-hero',
+    src: 'assets/video/mini-maascot-no-bg.webm',
+    autoplay: true,
+    loop: true,
+    muted: true,
+    playsinline: true,
+    preload: 'auto',
+  });
+
+  video.play().catch(() => {});
+  btn.append(video);
+}
+
+    return btn;
+  }));
+};
 
   const paintPoem = () => {
     const pair = pairs[at];
