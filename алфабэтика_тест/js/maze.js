@@ -96,6 +96,7 @@ window.FoxMaze = {
     let letters = [];
     let seen = new Set();
     let holdTimer = 0;
+    let sayGen = 0;
 
     const title = h('div', { class: 'maze-title' });
     const focus = h('div', { class: 'maze-focus' });
@@ -107,6 +108,7 @@ window.FoxMaze = {
       class: 'btn primary maze-next hide',
       type: 'button',
       onclick: () => {
+        sayGen++;
         nextBtn.classList.add('hide');
         word = pickWord(word.en);
         buildLevel();
@@ -324,9 +326,10 @@ window.FoxMaze = {
       status.textContent = `Ура! ${word.en} — ${word.ru}`;
       nextBtn.classList.remove('hide');
       if (typeof Sfx !== 'undefined') Sfx.win();
-      if (typeof playEnglishWordEn === 'function') setTimeout(() => playEnglishWordEn(word.en), 250);
       if (typeof confetti === 'function') confetti();
-      if (typeof Fox !== 'undefined' && Fox.celebrate) Fox.celebrate();
+      if (typeof Fox !== 'undefined' && Fox.runOnce) {
+        setTimeout(() => Fox.runOnce({ reverse: Math.random() > 0.45, quick: false }), 400);
+      }
     };
 
     const tryMove = (dx, dy) => {
@@ -353,13 +356,24 @@ window.FoxMaze = {
           paintHud();
           slots.classList.add('pop');
           setTimeout(() => slots.classList.remove('pop'), 280);
-          if (typeof Speech !== 'undefined') Speech.say(hit.ch, 'en');
           if (typeof Sfx !== 'undefined') Sfx.tone([620, 740, 880], 0.07);
           if (collected >= word.en.length) {
             paintBoard();
             win();
+            const gen = ++sayGen;
+            const letter = typeof playAlphabetName === 'function'
+              ? playAlphabetName(hit.ch, { wait: true })
+              : Promise.resolve();
+            Promise.resolve(letter)
+              .then(() => new Promise((r) => setTimeout(r, 1000)))
+              .then(() => {
+                if (gen !== sayGen) return;
+                if (typeof playEnglishWordEn === 'function') playEnglishWordEn(word.en);
+              });
             return;
           }
+          if (typeof playAlphabetName === 'function') playAlphabetName(hit.ch);
+          else if (typeof Speech !== 'undefined') Speech.say(hit.ch, 'en');
           status.textContent = `Есть ${hit.ch}! Теперь ${word.en[collected]}`;
         } else {
           status.textContent = `Не эта. Нужна ${word.en[collected]} — жёлтая`;

@@ -991,7 +991,7 @@ function renderAlphabet() {
     h('p', { class: 'task' }, 'Нажми на букву, чтобы услышать, как она называется по-английски. Цветные буквы ты изучишь в Алфабэтике, серые — ещё впереди!'),
     h('div', { class: 'abc' }, BOOK.alphabet.map(([L, tr]) => h('button', {
       class: 'abc-cell' + (known.has(L) ? (VOWELS.has(L) ? ' v' : ' c') : ' later'), type: 'button',
-      onclick: () => Speech.say(L, 'en'),
+      onclick: () => playAlphabetName(L),
     }, h('span', { class: 'abc-l' }, L + L.toLowerCase()), h('span', { class: 'abc-tr' }, `[${tr}]`)))),
     h('img', { class: 'lesson-img', src: img('final'), alt: 'Алфавит английского языка' })));
 }

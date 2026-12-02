@@ -324,6 +324,26 @@ function isEnglishQu(en) {
   return String(en || '').replace(/[^A-Za-z]/g, '').toUpperCase() === 'QU';
 }
 
+function alphabetNameClip(en) {
+  const key = String(en || '').replace(/[^A-Za-z]/g, '');
+  if (key.length !== 1) return null;
+  return `abc/${key.toLowerCase()}.m4a`;
+}
+
+function playAlphabetName(letter, opts = {}) {
+  const clip = alphabetNameClip(letter);
+  if (clip && typeof ClipAudio !== 'undefined') {
+    const run = opts.wait
+      ? ClipAudio.playThrough(`assets/audio/${clip}`)
+      : ClipAudio.play(`assets/audio/${clip}`);
+    return run.catch(() => {
+      if (!opts.wait) Speech.say(letter, 'en');
+    });
+  }
+  Speech.say(letter, 'en');
+  return Promise.resolve();
+}
+
 function syllableAudioClip(en) {
   const key = String(en).toUpperCase();
   if (isEnglishQu(key)) return 'l16/syl-qu-en.m4a';
@@ -331,6 +351,7 @@ function syllableAudioClip(en) {
     const v = BOOK.lessons[0].letters.find((l) => l.en === key);
     if (v?.audio) return v.audio;
   }
+  if (key.length === 1) return alphabetNameClip(key);
   for (const lesson of BOOK.lessons) {
     for (const s of lesson.syllables || []) {
       if (String(s.en).toUpperCase() === key && s.audio) return s.audio;
