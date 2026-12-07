@@ -22,10 +22,10 @@ const Fox = {
     { en: 'NONNA', ru: 'Нонна', audio: 'assets/audio/l2/nonna.m4a' },
     { en: 'NATA', ru: 'Ната', audio: 'assets/audio/words/nata.m4a' },
     { en: 'ANTON', ru: 'Антон', audio: 'assets/audio/words/anton.m4a' },
-    { en: 'HE', ru: 'он', audio: 'assets/audio/l2/on.m4a' },
-    { en: 'SHE', ru: 'она', audio: 'assets/audio/l2/ona.m4a' },
-    { en: 'IT', ru: 'оно', audio: 'assets/audio/l2/ono.m4a' },
-    { en: 'THEY', ru: 'они', audio: 'assets/audio/l2/oni.m4a' },
+    { en: 'HE', ru: 'он', audio: 'assets/audio/l2/on.m4a?v=7' },
+    { en: 'SHE', ru: 'она', audio: 'assets/audio/l2/ona.m4a?v=8' },
+    { en: 'IT', ru: 'оно', audio: 'assets/audio/l2/ono.m4a?v=7' },
+    { en: 'THEY', ru: 'они', audio: 'assets/audio/l2/oni.m4a?v=7' },
     { en: 'AND', ru: 'и', audio: 'assets/audio/l2/i.m4a' },
     { en: 'BUT', ru: 'но', audio: 'assets/audio/l2/no.m4a' },
     { en: 'PARK', ru: 'парк', audio: 'assets/audio/l1/look-a.m4a' },
@@ -687,7 +687,6 @@ const Fox = {
         if (this._lessonKind === 'start') this._playLessonClip('idle');
       }, 8000);
       this._idleSaid = true;
-      if (this.CLIPS.idle.audio) this._sayClip(this.CLIPS.idle.audio);
       return;
     }
     clearTimeout(this._startT);

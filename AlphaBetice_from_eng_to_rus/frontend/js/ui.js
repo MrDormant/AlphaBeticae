@@ -79,7 +79,6 @@ const Speech = {
     speechSynthesis.speak(u);
     return u;
   },
-  // Ждёт конца фразы; страховочный таймер — на случай, если браузер не пришлёт onend.
   sayAsync(text, lang = 'ru', opts = {}) {
     return new Promise((resolve) => {
       const u = this.say(text, lang, opts);
@@ -92,6 +91,61 @@ const Speech = {
     });
   },
 };
+
+function playRussianLetter(letter, opts = {}) {
+  const ch = String(letter || '').toUpperCase().replace(/Ё/g, 'Е');
+  const clips = {
+    А: null,
+    О: null,
+    Э: null,
+    Ы: null,
+    И: null,
+    У: null,
+    Н: 'assets/audio/l2/letter.m4a',
+    Т: 'assets/audio/l3/letter.m4a',
+  };
+  if ('АОЭЫИУ'.includes(ch) && typeof VowelAudio !== 'undefined' && VowelAudio.playLetter) {
+    const key = { А: 'A', О: 'O', Э: 'E', Ы: 'Y', И: 'I', У: 'U' }[ch];
+    const run = VowelAudio.playLetter(key);
+    return opts.wait ? run : Promise.resolve();
+  }
+  const src = clips[ch] || (typeof BOOK !== 'undefined' && BOOK.speak && BOOK.speak[ch]);
+  if (src && typeof ClipAudio !== 'undefined') {
+    const run = opts.wait ? ClipAudio.playThrough(src) : ClipAudio.play(src);
+    return run.catch(() => Speech.say(ch, 'ru'));
+  }
+  Speech.say(ch, 'ru');
+  return Promise.resolve();
+}
+
+function playRussianWord(word) {
+  const key = String(word || '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const src = (typeof BOOK !== 'undefined' && BOOK.speak && (BOOK.speak[key] || BOOK.speak[word])) || null;
+  if (src && typeof ClipAudio !== 'undefined') {
+    const path = String(src).startsWith('assets/') ? src : src;
+    ClipAudio.play(path).catch(() => Speech.say(key || word, 'ru'));
+    return;
+  }
+  Speech.say(key || word, 'ru');
+}
+
+function playAlphabetName(letter, opts = {}) {
+  return playRussianLetter(letter, opts);
+}
+
+function playEnglishWordEn(en) {
+  const key = String(en || '').toUpperCase();
+  if (/[А-ЯЁ]/.test(key)) {
+    playRussianWord(key);
+    return;
+  }
+  Speech.say(en, 'en');
+}
+
+function answerBad(ctx) {
+  Sfx.bad();
+  if (ctx?.mistake) ctx.mistake();
+}
 
 const Sfx = {
   ctx: null,
@@ -236,43 +290,38 @@ function shake(node) {
 }
 
 function playKnown(text, lang) {
-  const key = String(text).toUpperCase().replace(/[^A-ZА-ЯЁ]/g, '');
-  const src = window.BOOK && BOOK.speak && BOOK.speak[key];
+  const key = String(text).toUpperCase().replace(/Ё/g, 'Е').replace(/[^A-ZА-ЯЁ]/g, '');
+  const src = window.BOOK && BOOK.speak && (BOOK.speak[key] || BOOK.speak[String(text)]);
   if (src && typeof ClipAudio !== 'undefined') {
-    ClipAudio.playThrough(src).then((ok) => { if (!ok) Speech.say(text, lang); });
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    ClipAudio.play(src);
     return;
   }
-  Speech.say(text, lang);
+  if (lang === 'ru') Speech.say(key || text, 'ru');
+  else Speech.say(text, lang);
 }
 
-function answerBad(ctx) {
-  Sfx.bad();
-  if (ctx?.mistake) ctx.mistake();
+function listenTokKey(tok) {
+  return String(tok || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я]+/g, '');
 }
 
-function vowelClipForLetter(letter) {
-  const ch = String(letter || '').toUpperCase();
-  const map = { А: 'A', О: 'O', Э: 'E', Ы: 'Y', И: 'I', У: 'U', A: 'A', O: 'O', E: 'E', Y: 'Y', I: 'I', U: 'U' };
-  const key = map[ch];
-  if (!key || !window.BOOK || !BOOK.chantVowels) return null;
-  const v = BOOK.chantVowels.find((item) => item.en === key);
-  return (v && v.audio) || null;
-}
-
-function playAlphabetName(letter, opts = {}) {
-  const ch = String(letter || '');
-  const clip = vowelClipForLetter(ch);
-  const lang = /[А-Яа-яЁё]/.test(ch) ? 'ru' : 'en';
-  if (clip && typeof ClipAudio !== 'undefined') {
-    const run = opts.wait ? ClipAudio.playThrough(clip) : ClipAudio.play(clip);
-    return Promise.resolve(run).catch(() => Speech.say(ch, lang));
-  }
-  Speech.say(ch, lang);
-  return Promise.resolve();
-}
-
-function playEnglishWordEn(en) {
-  Speech.say(en, 'en');
+function playListenToken(tok, lesson) {
+  if (!lesson?.textAudio || !lesson.textHits || typeof ClipAudio === 'undefined') return false;
+  const key = listenTokKey(tok);
+  const aliases = {
+    анна: 'anna', нина: 'nina', инна: 'inna', нонна: 'nonna',
+    ната: 'nata', антон: 'anton',
+    она: 'она', они: 'они', он: 'он', оно: 'оно',
+    на: 'на', и: 'и', у: 'у', тут: 'тут', ты: 'ты',
+    анны: 'анны', инны: 'инны', нины: 'нины', наты: 'наты',
+  };
+  const hit = lesson.textHits[key] || lesson.textHits[aliases[key]] || null;
+  if (!hit) return false;
+  ClipAudio.playRange(lesson.textAudio, hit[0], hit[1]);
+  return true;
 }
 
 function listenBtn(text, lang = 'en', label) {
@@ -283,14 +332,14 @@ function listenBtn(text, lang = 'en', label) {
 }
 
 // Текст, в котором английские слова можно нажать: прозвучит слово и появится перевод.
-function mixedText(text) {
+function mixedText(text, lesson) {
   const parts = EN_RU() ? text.split(/([A-Za-z]+|[А-Яа-яЁё]+)/g) : text.split(/([A-Za-z]+)/g);
   return h('p', { class: 'mixed' }, parts.map((tok) => {
     if (/^[A-Za-z]+$/.test(tok)) {
       return h('button', {
         class: 'en-word', type: 'button',
         onclick: () => {
-          Speech.say(tok, 'en');
+          if (!playListenToken(tok, lesson) && !lesson?.textAudio) Speech.say(tok, 'en');
           const hint = BOOK.glossary[tok.toLowerCase()];
           toast(h('span', null, h('b', null, tok), hint ? ` — ${hint}` : ''));
         },
@@ -300,7 +349,8 @@ function mixedText(text) {
       return h('button', {
         class: 'ru-word', type: 'button',
         onclick: () => {
-          playKnown(tok, 'ru');
+          if ('speechSynthesis' in window) speechSynthesis.cancel();
+          if (!playListenToken(tok, lesson)) playKnown(tok, 'ru');
           const hint = BOOK.glossary[tok.toLowerCase()];
           toast(h('span', null, h('b', { class: 'ru-letter' }, tok), hint ? ` — ${hint}` : ''));
         },
@@ -520,12 +570,10 @@ Ex.wordCards = (words, ctx) => {
     class: 'word-card', type: 'button',
     onclick: (e) => {
       if (wd.audio && typeof ClipAudio !== 'undefined') {
-        ClipAudio.playThrough(wd.audio).then((ok) => {
-          if (!ok) Speech.say(wd.cyr || wd.en, wd.cyr ? 'ru' : 'en');
-        });
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        ClipAudio.play(wd.audio);
       } else if (EN_RU() && wd.cyr) {
-        Speech.say(wd.cyr, 'ru');
-        setTimeout(() => Speech.say(wd.en, 'en'), 600);
+        playKnown(wd.cyr, 'ru');
       } else Speech.say(wd.en, 'en');
       e.currentTarget.classList.add('flipped');
       seen.add(i);
@@ -618,7 +666,7 @@ Ex.reading = (lesson, ctx) => {
       ? '3. Read. Tap a word to hear it.'
       : '3. Читаем. Нажми на слово, чтобы услышать его.'),
     lesson.extraImage ? h('figure', null, h('img', { class: 'lesson-img', src: img(lesson.extraImage.name), alt: '' }), h('figcaption', null, colorize(lesson.extraImage.caption))) : null,
-    h('div', { class: 'reading-card' }, mixedText(lesson.text)),
+    h('div', { class: 'reading-card' }, mixedText(lesson.text, lesson)),
     lesson.textAudio ? h('button', {
       class: 'btn primary', type: 'button',
       onclick: () => {
@@ -1040,8 +1088,8 @@ Ex.wordSearch = (cfg, ctx, image) => {
 
 Ex.pronounPicture = (ctx) => {
   const questions = [
-    { ask: 'She is?', options: ['ОН', 'ОНА', 'ОНО'], answer: 'ОНА' },
-    { ask: 'He is?', options: ['ОН', 'ОНА', 'ОНО'], answer: 'ОН' },
+    { ask: 'She is?', audio: 'assets/audio/l2/she-is.m4a?v=5', options: ['ОН', 'ОНА', 'ОНО'], answer: 'ОНА' },
+    { ask: 'He is?', audio: 'assets/audio/l2/he-is.m4a?v=5', options: ['ОН', 'ОНА', 'ОНО'], answer: 'ОН' },
   ];
   let index = 0;
   const status = h('p', { class: 'cw-status' });
@@ -1049,7 +1097,8 @@ Ex.pronounPicture = (ctx) => {
   const draw = () => {
     const q = questions[index];
     status.textContent = q.ask;
-    Speech.say(q.ask, 'en');
+    if (q.audio && typeof ClipAudio !== 'undefined') ClipAudio.playThrough(q.audio);
+    else Speech.say(q.ask, 'en');
     bank.replaceChildren(...q.options.map((label) => h('button', {
       class: 'cw-key', type: 'button',
       onclick: () => {
@@ -1058,7 +1107,7 @@ Ex.pronounPicture = (ctx) => {
         index += 1;
         if (index === questions.length) {
           const playPhrase = async () => {
-            const clips = ['assets/audio/l2/ona.m4a', 'assets/audio/l2/i.m4a', 'assets/audio/l2/on.m4a'];
+            const clips = ['assets/audio/l2/ona.m4a?v=8', 'assets/audio/l2/i.m4a', 'assets/audio/l2/on.m4a?v=7'];
             for (const src of clips) {
               if (!document.body.contains(status)) return;
               const ok = await ClipAudio.playThrough(src);

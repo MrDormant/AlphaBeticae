@@ -27,10 +27,14 @@ Ex.poem = (poem, ctx, opts = {}) => {
   });
   if (line.childNodes.length) lines.push(line);
 
+  if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
+  if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
+  if (typeof VowelAudio !== 'undefined') VowelAudio.stop();
+
   const heading = h(
     'div',
     { class: 'poem-heading' },
-    L('Стихотворение Лисы Лисичкиной. Слушай и повторяй', "Fox Lisichkina's poem. Listen and repeat"),
+    L('Стихотворение Лисы Лисичкиной. Слушай и повторяй', 'Lisa’s poem. Listen and repeat'),
   );
   const caption = h('div', { class: 'poem-caption' }, lines);
   const video = h('video', {
@@ -113,6 +117,28 @@ function poemMatchPairs(lessonId) {
   return all.filter((pair) => pair && pair.en && pair.ru && pair.ru.length);
 }
 
+function poemRuLetters(word) {
+  return String(word || '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+}
+
+function poemTargetForm(ruPoem, pair) {
+  const words = ruPoem?.words || [];
+  const hit = words.find((word) => poemMatchHits(poemWordKey(word), pair.ru));
+  if (hit) return String(hit.w || '');
+  return pair.ru[0] || '';
+}
+
+function playPoemWord(ruPoem, pair) {
+  const words = ruPoem?.words || [];
+  const idx = words.findIndex((word) => poemMatchHits(poemWordKey(word), pair.ru));
+  if (idx < 0 || !ruPoem.audio || typeof ClipAudio === 'undefined') return;
+  const start = Number(words[idx].t) || 0;
+  const next = words[idx + 1];
+  const end = next ? Number(next.t) : start + 1.1;
+  if (ClipAudio.playRange) ClipAudio.playRange(ruPoem.audio, start, Math.max(end, start + 0.35));
+  else ClipAudio.play(ruPoem.audio);
+}
+
 function playFoxDance(host) {
   const old = host.querySelector('.fox-dance-inline');
   if (old) old.remove();
@@ -135,129 +161,19 @@ function playFoxDance(host) {
   video.play().catch(() => {});
 }
 
-Ex.poemHunt = (enPoem, ruPoem, ctx, lessonId) => {
-  PoemPlayer.stop();
-  if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
-  const pairs = poemMatchPairs(lessonId);
-  const words = ruPoem?.words || [];
-  if (!pairs.length || !words.length) {
-    ctx.done();
-    return h('p', { class: 'task' }, L('Стих прослушан.', 'The poem has been heard.'));
-  }
-
-  let at = 0;
-  let finished = false;
-
-  const hint = h('p', { class: 'task' }, L(
-    'Лиса сказала это слово по-английски. Найди в стихе, что оно значит.',
-    'The fox said this English word. Find what it means in the poem.',
-  ));
-  const enBtn = h('button', { class: 'poem-task-en', type: 'button' }, '');
-  const say = h('p', { class: 'poem-task-say' }, L('Нажми слово в стихе', 'Tap the word in the poem'));
-  const counter = h('p', { class: 'poem-hunt-count' }, '');
-  const poemBox = h('div', { class: 'poem-hunt-poem' });
-  const wrap = h('div', { class: 'poem-hunt-wrap' },
-    hint,
-    h('div', { class: 'poem-task-focus' }, enBtn),
-    say,
-    poemBox,
-    counter,
-  );
-
-  const playTarget = () => {
-    const pair = pairs[at];
-    if (pair && typeof playEnglishWordEn === 'function') playEnglishWordEn(pair.en);
-  };
-
-  const showTarget = () => {
-    const pair = pairs[at];
-    if (!pair) return;
-    enBtn.textContent = pair.en.toUpperCase();
-    counter.textContent = L(`Слово ${at + 1} из ${pairs.length}`, `Word ${at + 1} of ${pairs.length}`);
-    say.textContent = L('Нажми слово в стихе', 'Tap the word in the poem');
-    playTarget();
-  };
-
-  enBtn.onclick = () => playTarget();
-
-  const celebrate = () => {
-    if (finished) return;
-    finished = true;
-    hint.textContent = L('Молодец! Ты нашёл все слова.', 'Well done! You found every word.');
-    say.textContent = '';
-    enBtn.disabled = true;
-    counter.remove();
-    ctx.done();
-    if (typeof ctx.correct === 'function') ctx.correct();
-    playFoxDance(wrap);
-  };
-
-  const onWord = (item, node) => {
-    if (finished || node.disabled) return;
-    const pair = pairs[at];
-    if (!pair) return;
-    if (poemMatchHits(item.key, pair.ru)) {
-      node.classList.add('ok');
-      node.disabled = true;
-      if (typeof Sfx !== 'undefined' && Sfx.good) Sfx.good();
-      at += 1;
-      if (at >= pairs.length) celebrate();
-      else {
-        say.textContent = L('Верно! Следующее слово…', 'Yes! Next word…');
-        setTimeout(showTarget, 450);
-      }
-    } else {
-      node.classList.add('bad');
-      if (typeof answerBad === 'function') answerBad(ctx);
-      setTimeout(() => node.classList.remove('bad'), 450);
-    }
-  };
-
-  let line = h('p', { class: 'poem-hunt-line' });
-  words.forEach((word) => {
-    const item = {
-      w: String(word.w || ''),
-      key: poemWordKey(word),
-      br: !!word.br,
-    };
-    if (item.br && line.childNodes.length) {
-      poemBox.append(line);
-      line = h('p', { class: 'poem-hunt-line' });
-    }
-    if (!item.key) {
-      line.append(h('span', { class: 'poem-hunt-punct' }, item.w), ' ');
-      return;
-    }
-    const btn = h('button', {
-      class: 'poem-hunt-word',
-      type: 'button',
-      onclick: (e) => onWord(item, e.currentTarget),
-    }, item.w);
-    line.append(btn, ' ');
-  });
-  if (line.childNodes.length) poemBox.append(line);
-
-  showTarget();
-  return wrap;
-};
-
-const FOX_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-function poemEnLetters(en) {
-  return String(en || '').toUpperCase().replace(/[^A-Z]/g, '');
-}
+const FOX_RU_ABC = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
 
 Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
   PoemPlayer.stop();
   if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
   const words = ruPoem?.words || [];
   const pairs = poemMatchPairs(lessonId).filter((pair) => {
-    const letters = poemEnLetters(pair.en);
+    const letters = poemRuLetters(poemTargetForm(ruPoem, pair));
     return letters.length >= 2 && words.some((word) => poemMatchHits(poemWordKey(word), pair.ru));
   });
   if (!pairs.length) {
     ctx.done();
-    return h('p', { class: 'task' }, L('Стих прослушан.', 'The poem has been heard.'));
+    return h('p', { class: 'task' }, L('Стих прослушан.', 'The poem is done.'));
   }
 
   let at = 0;
@@ -270,7 +186,7 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
   const enBtn = h('button', { class: 'poem-task-en', type: 'button' }, '');
   const say = h('p', { class: 'poem-task-say' }, '');
   const slots = h('div', { class: 'maze-slots fox-lexis-slots' });
-  const abcBox = h('div', { class: 'fox-abc', role: 'group', 'aria-label': L('Алфавит', 'Alphabet') });
+  const abcBox = h('div', { class: 'fox-abc', role: 'group', 'aria-label': 'Alphabet' });
   const poemBox = h('div', { class: 'poem-hunt-poem' });
   const counter = h('p', { class: 'poem-hunt-count' }, '');
   const wrap = h('div', { class: 'fox-lexis' },
@@ -283,12 +199,12 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
     counter,
   );
 
-  const lettersOf = () => poemEnLetters(pairs[at].en);
+  const lettersOf = () => poemRuLetters(poemTargetForm(ruPoem, pairs[at]));
 
   const celebrate = () => {
     if (finished) return;
     finished = true;
-    hint.textContent = L('Молодец! Ты собрал слова из стиха.', 'Well done! You collected the words from the poem.');
+    hint.textContent = L('Молодец! Ты собрал слова из стиха.', 'Well done! You built the words from the poem.');
     say.textContent = '';
     abcBox.hidden = true;
     poemBox.hidden = false;
@@ -297,6 +213,7 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
     ctx.done();
     if (typeof ctx.correct === 'function') ctx.correct();
     playFoxDance(wrap);
+    if (ruPoem?.audio && typeof ClipAudio !== 'undefined') ClipAudio.playThrough(ruPoem.audio);
   };
 
   const paintSlots = () => {
@@ -308,7 +225,7 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
 
   const paintAbc = () => {
     const need = lettersOf()[collected];
-    abcBox.replaceChildren(...FOX_ABC.split('').map((ch) => {
+    abcBox.replaceChildren(...FOX_RU_ABC.split('').map((ch) => {
       const target = phase === 'letters' && ch === need;
       const btn = h('button', {
         class: 'fox-abc-letter' + (target ? ' target' : ' dim'),
@@ -317,11 +234,17 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
         onclick: () => onLetter(ch),
       }, colorize(ch));
       if (target) {
-        btn.append(h('img', {
+        const video = h('video', {
           class: 'fox-abc-hero',
-          src: 'assets/img/fox-mascot.png',
-          alt: '',
-        }));
+          src: 'assets/video/mini-maascot-no-bg.webm',
+          autoplay: true,
+          loop: true,
+          muted: true,
+          playsinline: true,
+          preload: 'auto',
+        });
+        video.play().catch(() => {});
+        btn.append(video);
       }
       return btn;
     }));
@@ -366,11 +289,10 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
     const pair = pairs[at];
     const letters = lettersOf();
     hint.textContent = L(
-      'Веди Лису по алфавиту. Нажимай жёлтую букву и собери английское слово из стиха.',
-      'Guide the fox through the alphabet. Tap the yellow letter and spell the English word from the poem.',
-    );
+      'Веди Лису по алфавиту. Нажимай жёлтую букву и собери русское слово из стиха.',
+      'Guide Lisa along the alphabet. Tap the yellow letter and build the Russian word from the poem.');
     enBtn.textContent = pair.en.toUpperCase();
-    say.textContent = L(`Сейчас буква ${letters[0]}`, `Now letter ${letters[0]}`);
+    say.textContent = L(`Сейчас буква ${letters[0]}`, `Now the letter ${letters[0]}`);
     counter.textContent = L(`Слово ${at + 1} из ${pairs.length}`, `Word ${at + 1} of ${pairs.length}`);
     abcBox.hidden = false;
     poemBox.hidden = true;
@@ -380,10 +302,7 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
 
   const showRu = () => {
     phase = 'ru';
-    hint.textContent = L(
-      'Слово собрано! Найди в стихе жёлтый русский ответ.',
-      'Word collected! Find the yellow Russian answer in the poem.',
-    );
+    hint.textContent = L('Слово собрано! Найди в стихе жёлтый русский ответ.', 'Word complete! Tap the yellow Russian word in the poem.');
     say.textContent = L('Нажми жёлтое слово', 'Tap the yellow word');
     abcBox.hidden = true;
     poemBox.hidden = false;
@@ -409,7 +328,7 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
     if (collected >= letters.length) {
       paintSlots();
       paintAbc();
-      say.textContent = L('Слово собрано!', 'Word collected!');
+      say.textContent = L('Слово собрано!', 'Word complete!');
       if (typeof ctx.correct === 'function') ctx.correct();
       setTimeout(showRu, 450);
       return;
@@ -442,6 +361,7 @@ Ex.poemFoxLexis = (enPoem, ruPoem, ctx, lessonId) => {
     }
   };
 
+  enBtn.onclick = () => playPoemWord(ruPoem, pairs[at]);
   showLetters();
   return wrap;
 };

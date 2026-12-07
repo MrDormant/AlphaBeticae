@@ -8,12 +8,17 @@ const ClipAudio = {
     this.current.pause();
     this.current = null;
   },
+  hush() {
+    this.stop();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
+    if (typeof VowelAudio !== 'undefined' && VowelAudio.stop) VowelAudio.stop();
+  },
   play(src) {
     if (!src || (typeof Store !== 'undefined' && Store.data && Store.data.sound === false)) {
       return Promise.resolve();
     }
-    this.stop();
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    this.hush();
     const audio = new Audio(src);
     this.current = audio;
     return audio.play().catch(() => {});
@@ -22,8 +27,7 @@ const ClipAudio = {
     if (!src || (typeof Store !== 'undefined' && Store.data && Store.data.sound === false)) {
       return Promise.resolve(false);
     }
-    this.stop();
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    this.hush();
     const audio = new Audio(src);
     this.current = audio;
     return new Promise((resolve) => {
@@ -39,6 +43,41 @@ const ClipAudio = {
       audio.play().catch(() => finish(false));
     });
   },
+  playRange(src, start, end) {
+    if (!src || (typeof Store !== 'undefined' && Store.data && Store.data.sound === false)) {
+      return Promise.resolve(false);
+    }
+    this.hush();
+    const audio = new Audio(src);
+    this.current = audio;
+    const from = Math.max(0, Number(start) || 0);
+    const to = Math.max(from + 0.12, Number(end) || from + 0.8);
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        audio.ontimeupdate = null;
+        if (this.current === audio) {
+          audio.pause();
+          this.current = null;
+        }
+        resolve(ok);
+      };
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      audio.onloadedmetadata = () => {
+        try { audio.currentTime = from; } catch (e) { /* ignore */ }
+        audio.play().catch(() => finish(false));
+      };
+      audio.ontimeupdate = () => {
+        if (audio.currentTime >= to - 0.02) finish(true);
+      };
+      audio.src = src;
+      audio.load();
+      setTimeout(() => finish(true), Math.max(400, (to - from) * 1000 + 400));
+    });
+  },
 };
 
 // Vowel chant A–O–E–Y–I–U (А–О–Э–Ы–И–У) · assets/audio/vowel-chant.wav
@@ -47,12 +86,12 @@ const VowelAudio = {
   order: ['A', 'O', 'E', 'Y', 'I', 'U'],
   duration: 5.97,
   segments: [
-    [1.40, 1.82],
-    [1.82, 2.18],
-    [2.18, 2.72],
-    [3.36, 3.90],
-    [3.92, 4.48],
-    [4.48, 5.20],
+    [1.14, 1.73],
+    [1.73, 2.32],
+    [2.32, 2.91],
+    [2.91, 3.50],
+    [3.50, 4.09],
+    [4.09, 4.68],
   ],
   _audio: null,
   _timers: [],
@@ -123,6 +162,8 @@ const VowelAudio = {
       if (!ok) return;
       const a = this._el();
       this.stop();
+      if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
+      if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
       a.currentTime = start;
       let done = false;
       const finish = () => {

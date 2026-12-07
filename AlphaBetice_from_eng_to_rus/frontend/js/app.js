@@ -395,14 +395,13 @@ function insertPoem(lesson, steps) {
   const hello = poemStep(window.POEMS && window.POEMS[1]);
   if (hello) out.push(hello);
   out.push(...steps);
-  const closingPoem = window.POEMS && (window.POEMS[lesson.id] || window.POEMS[1]);
-  const closing = poemStep(closingPoem, { closing: true });
-  if (closing) out.push(closing);
-  const ownRu = window.POEMS && window.POEMS[lesson.id];
-  if (ownRu && typeof Ex.poemFoxLexis === 'function' && window.POEM_MATCH && window.POEM_MATCH[lesson.id]) {
+  const own = lesson.id !== 1 ? (window.POEMS && window.POEMS[lesson.id]) : null;
+  if (own) out.push(poemStep(own, { closing: true }));
+  const gamePoem = own || (window.POEMS && window.POEMS[1]);
+  if (gamePoem && window.POEM_MATCH && window.POEM_MATCH[lesson.id] && typeof Ex.poemFoxLexis === 'function') {
     out.push({
-      title: L('Слово с Лисой', 'Word with the Fox'),
-      render: (ctx) => Ex.poemFoxLexis(null, ownRu, ctx, lesson.id),
+      title: L('Слово с Лисой', 'Word with Lisa'),
+      render: (ctx) => Ex.poemFoxLexis(null, gamePoem, ctx, lesson.id),
     });
   }
   return out;
@@ -428,12 +427,16 @@ function lessonSteps(lesson) {
       render: (ctx) => {
         ctx.done();
         const play = () => {
+          if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
           if (typeof ClipAudio !== 'undefined') ClipAudio.playThrough(lesson.hintAudio);
         };
-        setTimeout(play, 250);
+        play();
         return h('div', null,
           h('p', { class: 'task' }, lesson.hint || L('Послушай букву.', 'Listen to the letter.')),
-          h('button', { class: 'btn primary big', type: 'button', onclick: play }, L('🔊 Слушать', '🔊 Listen')));
+          h('div', { class: 'letter-hero' },
+            h('div', { class: 'en-big' }, colorize((lesson.letters || []).map((x) => x.en).join(' '))),
+            h('div', { class: 'ru-big' }, colorize((lesson.letters || []).map((x) => x.ru).join(' ')))),
+          h('button', { class: 'listen', type: 'button', onclick: play }, '🔊', h('span', null, L('Ещё раз', 'Listen again'))));
       },
     });
   }
@@ -984,7 +987,7 @@ function renderFoxMazePage() {
     h('div', { class: 'player-head' }, h('a', { class: 'close', href: '#/' }, '✕'), h('div', { class: 'player-title' }, L('Лабиринт Лисы', 'Fox maze'))),
     h('p', { class: 'task' }, L(
       'Лиса бежит по лесу. Собери буквы по порядку — получится русское слово!',
-      'The fox runs through the forest. Collect the letters in order — you will get a Russian word!')),
+      'Lisa runs through the forest. Collect the letters in order and make a Russian word!')),
     window.FoxMaze ? window.FoxMaze.mount({ compact: false }) : h('p', { class: 'muted' }, L('Игра ещё загружается.', 'The game is still loading.'))));
 }
 
@@ -1033,6 +1036,7 @@ function route() {
   if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
   if (typeof VowelAudio !== 'undefined') VowelAudio.stop();
   if (typeof PoemPlayer !== 'undefined') PoemPlayer.stop();
+  if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
   if (typeof FoxMaze !== 'undefined' && FoxMaze.stopSong) FoxMaze.stopSong();
   const [, kind, id] = location.hash.replace(/^#/, '').split('/');
   const playing = kind === 'lesson' || kind === 'reading' || kind === 'final';

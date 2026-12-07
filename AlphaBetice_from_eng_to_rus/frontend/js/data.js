@@ -12,10 +12,10 @@ window.BOOK = (() => {
     { key: 'U', pair: 'Уу', sound: 'u', ipa: 'u', cyr: 'У', say: 'у', note: 784 },
   ];
   const SYL_AUDIO = {
-    NA: 'assets/audio/l2/syl-na.m4a', NO: 'assets/audio/l2/syl-no.m4a', NE: 'assets/audio/l2/syl-ne.m4a',
-    NY: 'assets/audio/l2/syl-ny.m4a', NI: 'assets/audio/l2/syl-ni.m4a', NU: 'assets/audio/l2/syl-nu.m4a',
-    TA: 'assets/audio/syl/ta.m4a', TO: 'assets/audio/syl/to.m4a', TE: 'assets/audio/syl/te.m4a',
-    TI: 'assets/audio/syl/ti.m4a', TY: 'assets/audio/l3/ty.m4a?v=4', TU: 'assets/audio/syl/tu.m4a',
+    NA: 'assets/audio/l2/syl-na.m4a?v=5', NO: 'assets/audio/l2/syl-no.m4a?v=6', NE: 'assets/audio/l2/syl-ne.m4a',
+    NY: 'assets/audio/l2/syl-ny.m4a', NI: 'assets/audio/l2/syl-ni.m4a', NU: 'assets/audio/l2/syl-nu.m4a?v=6',
+    TA: 'assets/audio/syl/ta.m4a?v=8', TO: 'assets/audio/syl/to.m4a?v=8', TE: 'assets/audio/syl/te.m4a?v=8',
+    TI: 'assets/audio/syl/ti.m4a?v=8', TY: 'assets/audio/l3/ty.m4a?v=8', TU: 'assets/audio/syl/tu.m4a?v=8',
     KA: 'assets/audio/syl/ka.m4a', KO: 'assets/audio/syl/ko.m4a',
     KI: 'assets/audio/syl/ki.m4a', KU: 'assets/audio/syl/ku.m4a',
     SA: 'assets/audio/syl/sa.m4a', SO: 'assets/audio/syl/so.m4a', SE: 'assets/audio/syl/se.m4a',
@@ -30,23 +30,24 @@ window.BOOK = (() => {
   const sylK = syl('K', 'К', 'k');
   const sylS = syl('S', 'С', 's');
   const WORD_AUDIO = {
-    Anna: 'assets/audio/l2/anna.m4a?v=3',
-    Nina: 'assets/audio/l2/nina.m4a?v=3',
-    Inna: 'assets/audio/l2/inna.m4a?v=3',
-    Nonna: 'assets/audio/l2/nonna.m4a?v=3',
+    Anna: 'assets/audio/l2/anna.m4a?v=2',
+    Nina: 'assets/audio/l2/nina.m4a?v=2',
+    Inna: 'assets/audio/l2/inna.m4a?v=2',
+    Nonna: 'assets/audio/l2/nonna.m4a?v=2',
     And: 'assets/audio/l2/i.m4a',
     But: 'assets/audio/l2/no.m4a',
-    On: 'assets/audio/l2/na.m4a',
-    'Take! (as an order)': 'assets/audio/l2/na.m4a',
+    On: 'assets/audio/l2/na.m4a?v=5',
+    'Take! (as an order)': 'assets/audio/l2/na.m4a?v=5',
     'Have/has': 'assets/audio/l2/u.m4a',
-    He: 'assets/audio/l2/on.m4a',
-    She: 'assets/audio/l2/ona.m4a',
-    It: 'assets/audio/l2/ono.m4a',
-    They: 'assets/audio/l2/oni.m4a',
+    He: 'assets/audio/l2/on.m4a?v=7',
+    She: 'assets/audio/l2/ona.m4a?v=8',
+    It: 'assets/audio/l2/ono.m4a?v=7',
+    They: 'assets/audio/l2/oni.m4a?v=7',
     Nata: 'assets/audio/words/nata.m4a',
     Anton: 'assets/audio/words/anton.m4a',
-    'Here is/ are': 'assets/audio/l3/tut.m4a?v=4',
-    'You (singular form)': 'assets/audio/l3/ty.m4a?v=4',
+    'Here is/ are': 'assets/audio/l3/tut.m4a?v=8',
+    'Here is/are': 'assets/audio/l3/tut.m4a?v=8',
+    'You (singular form)': 'assets/audio/l3/ty.m4a?v=8',
   };
   const w = (en, cyr, ru, name = false) => ({ en, cyr, ru, name, audio: WORD_AUDIO[en] || null });
 
@@ -54,7 +55,6 @@ window.BOOK = (() => {
     A: 'assets/audio/vowels/a.m4a',
     O: 'assets/audio/vowels/o.m4a',
     E: 'assets/audio/vowels/e.m4a',
-    Y: 'assets/audio/vowels/y.m4a',
     I: 'assets/audio/vowels/i.m4a',
     U: 'assets/audio/vowels/u.m4a',
   };
@@ -131,7 +131,20 @@ window.BOOK = (() => {
         w('It', 'ОНО', 'оно [ono]'), w('They', 'ОНИ', 'они [onɪ]'),
       ],
       text: 'Anna, Анна, Nina, Нина, Inna, Инна, Nonna, Нонна. She is Nina. Она Нина. She is Anna. Она Анна. She is Inna. Она Инна. They are Nonna and Anna. Они Нонна и Анна. He and she. Он и она. Anna, take a banana. На, Анна, a banana. Inna, take a lemon. На, Инна, a lemon. Anna has a banana. У Анны a banana. Inna has a lemon. У Инны a lemon. А у Нины a lemon? Does Nina have a lemon?',
-      textAudio: 'assets/audio/l2/text.m4a',
+      textAudio: 'assets/audio/l2/text.m4a?v=5',
+      textHits: {
+        nina: [0.07, 1.15], inna: [1.15, 2.23], nonna: [2.85, 3.79],
+        she: [6.08, 6.62], is: [6.62, 7.18],
+        anna: [11.72, 12.68],
+        they: [19.80, 20.36], are: [20.36, 20.92],
+        они: [24.52, 25.14], and: [22.52, 22.90], и: [26.86, 27.00],
+        he: [28.90, 29.16],
+        take: [34.90, 35.54], banana: [35.98, 36.50],
+        на: [37.24, 37.92], lemon: [43.06, 43.58],
+        has: [48.92, 49.70], у: [51.42, 52.72],
+        анны: [52.72, 53.88], инны: [60.56, 61.62],
+        нины: [64.56, 65.24], does: [67.60, 68.40], have: [69.18, 69.80],
+      },
       readFive: 'Анна, Нина, Инна, Нонна. Она Нина. Она Анна. Она Инна. Они Нонна и Анна. Он и она.',
       readFiveAudio: 'assets/audio/l2/read5.m4a',
       crossword: {
@@ -189,9 +202,20 @@ window.BOOK = (() => {
         w('Here is/ are', 'ТУТ', 'тут [tut]'), w('You (singular form)', 'ТЫ', 'ты [tɪ:]'),
       ],
       text: 'Инна, Анна, Ната, Антон. Here is Inna. Тут Инна. Here is Anna. Тут Анна. Here is Nata. Тут Ната. Here is Anton. Тут Антон. He is here. Он тут. She is here. Она тут. They are here. Они тут. Does Nata have tomatoes? У Наты tomatoes? Are you Anton? Ты Антон? You are Anna. Ты Анна.',
-      textAudio: 'assets/audio/l3/text.m4a',
+      textAudio: 'assets/audio/l3/text.m4a?v=8',
+      textHits: {
+        inna: [0.05, 0.93], anna: [1.41, 2.27], nata: [2.69, 3.59], anton: [4.13, 5.20],
+        here: [5.59, 5.95], is: [5.89, 6.55],
+        тут: [7.93, 8.25], tut: [7.93, 8.25],
+        he: [23.33, 24.63], он: [25.71, 26.63],
+        she: [27.87, 28.39], она: [29.87, 30.55],
+        they: [31.67, 32.79], are: [32.97, 33.41], они: [33.67, 34.45],
+        does: [36.19, 36.79], have: [37.43, 37.89], tomatoes: [37.89, 38.91],
+        у: [39.71, 39.87], наты: [39.87, 40.63],
+        you: [42.97, 43.91], ты: [45.25, 45.69],
+      },
       readFive: 'Инна, Анна, Ната, Антон. Тут Инна. Тут Анна. Тут Ната. Тут Антон. Он тут. Она тут. Они тут. Ты Антон? Ты Анна.',
-      readFiveAudio: 'assets/audio/l3/read5.m4a?v=4',
+      readFiveAudio: 'assets/audio/l3/read5.m4a?v=3',
       remember: [
         ['ОН', 'HE'], ['ОНА', 'SHE'], ['ОНО', 'IT'], ['ОНИ', 'THEY'], ['ТЫ', 'YOU'],
       ],
@@ -323,6 +347,12 @@ window.BOOK = (() => {
       if (key) speak[key] = wd.audio;
     }
   }
+  speak['ОН'] = WORD_AUDIO.He;
+  speak['ОНА'] = WORD_AUDIO.She;
+  speak['ОНО'] = WORD_AUDIO.It;
+  speak['ОНИ'] = WORD_AUDIO.They;
+  speak['ТУТ'] = WORD_AUDIO['Here is/ are'];
+  speak['ТЫ'] = WORD_AUDIO['You (singular form)'];
 
   return {
     direction,
