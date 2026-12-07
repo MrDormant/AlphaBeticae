@@ -1342,12 +1342,13 @@ figcaption { font-weight: 900; font-size: 22px; }
 }
 .fox-abc-hero {
   position: absolute;
-  top: -16px;
-  right: -10px;
-  width: 26px;
-  height: 26px;
+  width: 75px;
+  height: 75px;
   object-fit: contain;
+  right: -38px;
+  bottom: -8px;
   pointer-events: none;
+  z-index: 10;
 }
 
 .fox-dance-inline {
@@ -1409,16 +1410,19 @@ figcaption { font-weight: 900; font-size: 22px; }
 }
 .maze-board {
   display: grid;
-  width: min(100%, 560px);
+  width: min(100%, 850px);
   aspect-ratio: 15 / 13;
-  gap: 3px;
-  padding: 8px;
-  border-radius: 16px;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 18px;
   background: #1b5e20;
   outline: none;
   touch-action: none;
 }
-.fox-maze.compact .maze-board { aspect-ratio: 11 / 9; width: min(100%, 480px); }
+.fox-maze.compact .maze-board {
+  aspect-ratio: 11 / 9;
+  width: min(100%, 680px);
+}
 .maze-board:focus { box-shadow: 0 0 0 3px #ffe082; }
 .maze-board.bump { animation: maze-bump 0.18s; }
 @keyframes maze-bump { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
@@ -1447,11 +1451,11 @@ figcaption { font-weight: 900; font-size: 22px; }
   50% { transform: scale(1.08); }
 }
 .maze-fox {
-  width: 92%;
-  height: 92%;
-  object-fit: contain;
-  pointer-events: none;
-  animation: maze-fox-idle 1.2s ease-in-out infinite;
+  width: 130%;
+    height: 130%;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
 }
 .maze-fox.flip { transform: scaleX(-1); animation-name: maze-fox-idle-flip; }
 @keyframes maze-fox-idle {
@@ -1483,3 +1487,343 @@ figcaption { font-weight: 900; font-size: 22px; }
 .maze-dir.d1 { grid-column: 1; grid-row: 2; }
 .maze-dir.d2 { grid-column: 3; grid-row: 2; }
 .maze-dir.d3 { grid-column: 2; grid-row: 2; }
+
+
+.maze-board.maze-speed-active .maze-player {
+  filter: drop-shadow(0 0 5px #ffe16b);
+}
+
+.maze-shop-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 17px;
+  border: 1px solid #f1d8a8;
+  border-radius: 14px;
+  background: #fff8e9;
+  color: #805a2b;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.maze-shop-toggle:hover {
+  background: #ffefd0;
+  transform: translateY(-2px);
+}
+
+.maze-shop {
+  width: min(100%, 480px);
+  margin: 10px auto 16px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  background: #fffaf1;
+  border: 1px solid #f0dfc2;
+  border-radius: 17px;
+  box-shadow: 0 8px 22px rgba(100, 75, 35, .09);
+  animation: mazeShopOpen .2s ease;
+}
+
+.maze-shop.hide {
+  display: none;
+}
+
+@keyframes mazeShopOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.maze-inventory {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 16px;
+  padding: 10px 13px;
+  border: 1px solid #eadcc5;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fffdf8, #fff5e5);
+  box-shadow: 0 5px 16px rgba(104, 75, 45, .08);
+}
+
+.maze-inventory-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  color: #80603b;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.maze-item-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 68px;
+  padding: 8px 11px;
+  border: 1px solid #eee1cd;
+  border-radius: 12px;
+  background: #fff;
+  color: #745a3d;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.maze-item-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #e9c98e;
+  background: #fff9ec;
+}
+
+.maze-item-button:active:not(:disabled) {
+  transform: scale(.96);
+}
+
+.maze-item-button:disabled {
+  opacity: .48;
+  cursor: default;
+  background: #f5f1eb;
+}
+
+.maze-item-button .item-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: #fff0d3;
+  color: #946b2e;
+  font-size: 11px;
+}
+
+.maze-cell.hint-path {
+  position: relative;
+  z-index: 1;
+  background: #fff0a8 !important;
+  box-shadow: inset 0 0 0 2px #e9ae36, 0 0 8px rgba(255, 190, 55, .55);
+  animation: hintPulse .8s ease-in-out infinite alternate;
+}
+
+.maze-cell.hint-path::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 5px;
+  background: rgba(255, 177, 36, .55);
+  pointer-events: none;
+}
+
+@keyframes hintPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.12); }
+}
+
+.maze-cell.hint-path .maze-letter,
+.maze-cell.hint-path .maze-treasure {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 480px) {
+  .maze-inventory {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .maze-inventory-title {
+    width: 100%;
+    justify-content: center;
+    padding: 0 0 3px;
+  }
+
+  .maze-item-button {
+    min-width: 62px;
+    padding: 7px 9px;
+  }
+}
+
+
+.maze-player {
+  width: 110%;
+  height: 110%;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+  display: block;
+  margin: auto;
+  max-width: 48px;
+  max-height: 48px;
+}
+
+
+
+
+/* ===== МАГАЗИН ЛИСОНЬКИ ===== */
+
+.maze-shop {
+  width: 100%;
+  max-width: 620px;
+  margin: 14px auto;
+  padding: 18px;
+  background: linear-gradient(145deg, #fffdf5, #fff3d6);
+  border: 2px solid #f5d58b;
+  border-radius: 22px;
+  box-shadow: 0 8px 25px rgba(100, 65, 20, 0.13);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.maze-shop.hide {
+  display: none;
+}
+
+.maze-shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #e9c77d;
+  color: #70451f;
+  font-size: 17px;
+}
+
+.maze-shop-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: #ffffff;
+  border: 1px solid #f0dfbd;
+  border-radius: 15px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.maze-shop-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(100, 65, 20, 0.10);
+}
+
+.maze-shop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: #fff3d6;
+  border-radius: 14px;
+  font-size: 27px;
+}
+
+.maze-shop-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: #604225;
+}
+
+.maze-shop-info strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.maze-shop-info small {
+  color: #927d61;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.maze-shop-price {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  color: #a56a13;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+/* Кнопка покупки */
+
+.maze-shop-buy {
+  min-width: 92px;
+  padding: 9px 15px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ffb938, #f28a18);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #cf7415;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.maze-shop-buy:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #cf7415;
+}
+
+.maze-shop-buy:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #cf7415;
+}
+
+.maze-shop-buy:disabled {
+  background: #d6d1c7;
+  color: #898276;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+/* Адаптация для телефона */
+
+@media (max-width: 480px) {
+  .maze-shop {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .maze-shop-item {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .maze-shop-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
+  }
+
+  .maze-shop-buy {
+    min-width: 75px;
+    padding: 8px 10px;
+  }
+}
+
+

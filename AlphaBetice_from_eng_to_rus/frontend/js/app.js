@@ -145,7 +145,7 @@ function heroLisaCard() {
   const bubble = h('div', { class: 'hero-lisa-bubble', role: 'status' });
   const vid = h('video', {
     class: 'hero-img hero-anim',
-    src: 'assets/video/lisa-hero.mp4?v=2',
+    src: 'assets/video/lisa-eng-main.mp4?v=2',
     autoplay: true,
     muted: true,
     loop: true,
