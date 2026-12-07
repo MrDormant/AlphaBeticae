@@ -119,7 +119,11 @@ window.BOOK = (() => {
       title: 'The Russian letter [en] Н [н] sounds like English Nn [n]',
       letters: [{ en: 'N', ru: 'Н' }],
       hint: 'English Nn [n] sounds like Russian Н [н]',
-      hintAudio: 'assets/audio/l2/hint.m4a',
+      hintAudio: 'assets/audio/l2/hint-listen.m4a?v=1',
+      letterAudio: {
+        en: 'assets/audio/l2/letter-n.m4a?v=1',
+        ru: 'assets/audio/l2/letter-en.m4a?v=1',
+      },
       image: 'lesson2',
       syllables: sylN,
       words: [
@@ -180,7 +184,6 @@ window.BOOK = (() => {
         ['ОН', 'HE'], ['ОНА', 'SHE'], ['ОНО', 'IT'], ['ОНИ', 'THEY'],
       ],
       rememberTitle: '9. Remember',
-      pronouns: true,
       traces: [
         ['Анна, Нина, Инна, Нонна.', 'Она Нина.', 'Она Анна. Она Инна. Они Нонна и Анна.', 'Он и она. На, Анна, a banana. На, Инна, a lemon.', 'У Анны a banana. У Инны a lemon. А у Нины a lemon?'],
         ['Анна, Нина, Инна, Нонна. Она Анна.', 'Она Нина. Она Инна. Они Нонна и Анна. Он и она.', 'Анна, Нина, Инна, Нонна. Она Анна. Она Нина. Она Инна.', 'Они Нонна и Анна. Он и она.'],
@@ -195,6 +198,10 @@ window.BOOK = (() => {
       letters: [{ en: 'T', ru: 'Т' }],
       hint: 'English Tt [t] sounds like Russian Т [т]',
       hintAudio: 'assets/audio/l3/hint.m4a',
+      letterAudio: {
+        en: 'assets/audio/l3/letter-t.m4a?v=1',
+        ru: 'assets/audio/l3/letter-te.m4a?v=1',
+      },
       image: 'lesson3',
       syllables: sylT,
       words: [

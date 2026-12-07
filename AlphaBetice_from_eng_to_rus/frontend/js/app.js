@@ -145,7 +145,7 @@ function heroLisaCard() {
   const bubble = h('div', { class: 'hero-lisa-bubble', role: 'status' });
   const vid = h('video', {
     class: 'hero-img hero-anim',
-    src: 'assets/video/lisa-eng-main.mp4?v=2',
+    src: 'assets/video/lisa-eng-main.mp4?v=3',
     autoplay: true,
     muted: true,
     loop: true,
@@ -407,6 +407,21 @@ function insertPoem(lesson, steps) {
   return out;
 }
 
+function letterFace(lesson) {
+  const title = lesson.title || '';
+  const m = title.match(/letter\s+\[([^\]]+)\]\s+(\S+)\s+\[([^\]]+)\].*?English\s+(\S+)\s+\[([^\]]+)\]/);
+  const letter = (lesson.letters && lesson.letters[0]) || { en: '', ru: '' };
+  const twin = (ch) => (ch && ch.length === 1 ? ch + ch.toLowerCase() : ch);
+  return {
+    name: m ? m[1] : '',
+    ruGlyph: m ? twin(m[2]) : twin(letter.ru),
+    ruSound: m ? m[3] : '',
+    enGlyph: m ? m[4] : twin(letter.en),
+    enSound: m ? m[5] : '',
+    hint: lesson.hint || '',
+  };
+}
+
 function lessonSteps(lesson) {
   if (lesson.id === 1) {
     const steps = [
@@ -426,17 +441,28 @@ function lessonSteps(lesson) {
       title: L('Буква', 'The letter'),
       render: (ctx) => {
         ctx.done();
-        const play = () => {
+        const playClip = (src) => {
           if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
-          if (typeof ClipAudio !== 'undefined') ClipAudio.playThrough(lesson.hintAudio);
+          if (src && typeof ClipAudio !== 'undefined') ClipAudio.playThrough(src);
         };
+        const play = () => playClip(lesson.hintAudio);
+        const sideAudio = (side) => (lesson.letterAudio && lesson.letterAudio[side]) || lesson.hintAudio;
         play();
-        return h('div', null,
-          h('p', { class: 'task' }, lesson.hint || L('Послушай букву.', 'Listen to the letter.')),
-          h('div', { class: 'letter-hero' },
-            h('div', { class: 'en-big' }, colorize((lesson.letters || []).map((x) => x.en).join(' '))),
-            h('div', { class: 'ru-big' }, colorize((lesson.letters || []).map((x) => x.ru).join(' ')))),
-          h('button', { class: 'listen', type: 'button', onclick: play }, '🔊', h('span', null, L('Ещё раз', 'Listen again'))));
+        const face = letterFace(lesson);
+        const slab = (side, kicker, glyph, sound) => h('button', {
+          class: 'letter-slab ' + side, type: 'button', onclick: () => playClip(sideAudio(side)),
+        },
+        h('span', { class: 'letter-kicker' }, kicker),
+        h('span', { class: 'letter-glyph' }, colorize(glyph)),
+        sound ? h('span', { class: 'letter-sound' }, '[' + sound + ']') : null);
+        return h('div', { class: 'letter-stage' },
+          face.name ? h('div', { class: 'letter-name' }, L('Буква ', 'Letter ') + face.name) : null,
+          h('div', { class: 'letter-pair' },
+            slab('en', 'English', face.enGlyph, face.enSound),
+            h('div', { class: 'letter-bridge' }, L('звучит как', 'sounds like')),
+            slab('ru', 'Russian', face.ruGlyph, face.ruSound)),
+          h('p', { class: 'letter-caption' }, face.hint || lesson.hint || ''),
+          h('button', { class: 'letter-listen', type: 'button', onclick: play }, '🔊 ', L('Послушать', 'Listen')));
       },
     });
   }

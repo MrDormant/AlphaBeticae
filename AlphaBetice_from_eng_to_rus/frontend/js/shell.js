@@ -12140,7 +12140,7 @@ function r1() {
           {
             ref: Z,
             className: "hero-img hero-anim",
-            src: "assets/video/lisa-eng-main.mp4?v=2",
+            src: "assets/video/lisa-eng-main.mp4?v=3",
             autoPlay: !0,
             muted: !0,
             loop: !0,

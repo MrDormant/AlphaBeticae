@@ -15,74 +15,77 @@ window.FoxMaze = {
     magnet: 0,
   },
 
+  onMaze() {
+    return location.hash.replace(/^#\/?/, '').split('/')[0] === 'maze';
+  },
+
+  soundOn() {
+    return typeof Store === 'undefined' || !Store.data || Store.data.sound !== false;
+  },
+
   stopSong() {
     const audio = this.song;
     this.song = null;
     this._needGesture = false;
-
     if (!audio) return;
-
+    audio.onended = null;
+    audio.onerror = null;
     audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
+    try { audio.src = ''; audio.load(); } catch (e) { /* ignore */ }
   },
 
   bindSong() {
     if (this._songBound) return;
-
     this._songBound = true;
-    window.addEventListener('alfabetica-store', () => this.syncSong());
+    const sync = () => this.syncSong();
+    window.addEventListener('alfa-progress', sync);
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('pointerdown', () => {
+      if (this.onMaze()) this.unlockSong();
+    });
   },
 
   startSong() {
     this.bindSong();
     this.stopSong();
-
-    if (typeof Store !== 'undefined' && Store.data && !Store.data.sound) {
-      return;
-    }
+    if (!this.soundOn() || !this.onMaze()) return;
 
     const audio = new Audio(this.SONG);
     audio.loop = true;
     audio.volume = this.songVolume;
     audio.preload = 'auto';
-
     this.song = audio;
-
-    audio.play().catch(() => {
+    audio.play().then(() => {
+      if (this.song === audio) this._needGesture = false;
+    }).catch(() => {
       if (this.song === audio) this._needGesture = true;
     });
   },
 
   unlockSong() {
-    if (!this._needGesture || !this.song) return;
-
-    this._needGesture = false;
-
-    this.song.play().catch(() => {
+    if (!this.soundOn() || !this.onMaze()) {
+      this.stopSong();
+      return;
+    }
+    if (!this.song) {
+      this.startSong();
+      return;
+    }
+    if (!this.song.paused && !this._needGesture) return;
+    this.song.play().then(() => {
+      this._needGesture = false;
+    }).catch(() => {
       this._needGesture = true;
     });
   },
 
   syncSong() {
-    const on = typeof Store === 'undefined'
-      || !Store.data
-      || Store.data.sound;
-
-    const kind = location.hash.replace(/^#/, '').split('/')[1];
-
-    if (!on || kind !== 'maze') {
-      if (this.song) this.song.pause();
+    if (!this.soundOn() || !this.onMaze()) {
+      this.stopSong();
       return;
     }
-
-    if (!this.song) {
-      this.startSong();
-    } else {
-      this.song.play().catch(() => {
-        this._needGesture = true;
-      });
-    }
+    if (!this.song) this.startSong();
+    else if (this.song.paused) this.unlockSong();
   },
 
   WORDS: [
@@ -397,9 +400,13 @@ window.FoxMaze = {
       letter.order === collected;
 
     const updateWallet = () => {
+      const stat = (icon, value) => h('span', { class: 'maze-stat' },
+        h('i', { class: icon }),
+        h('b', null, String(value)),
+      );
       wallet.replaceChildren(
-        h('span', null, `🪙 ${this.coins}`),
-        h('span', null, `⭐ ${this.stars}`)
+        stat('maze-coin', this.coins),
+        stat('maze-star', this.stars),
       );
 
       if (shopOpen) paintShop();
@@ -438,7 +445,7 @@ window.FoxMaze = {
       shop.append(
         h('div', { class: 'maze-shop-header' },
           h('strong', null, '🦊 Lisa’s shop'),
-          h('span', null, `🪙 ${this.coins}`)
+          h('span', { class: 'maze-wallet-coins' }, h('i', { class: 'maze-coin' }), String(this.coins))
         )
       );
 
@@ -718,7 +725,7 @@ window.FoxMaze = {
         )
       );
 
-      starsBox.textContent = `⭐ ${this.stars}`;
+      starsBox.replaceChildren();
 
       slots.replaceChildren(
         ...word.ru.split('').map((ch, i) =>
@@ -793,15 +800,11 @@ window.FoxMaze = {
               }, colorize(letter.ch))
             );
           } else if (treasure) {
-            const icon = {
-              coin: '🪙',
-              gift: '🎁',
-              chest: '🧰',
-            }[treasure.type];
-
-            cell.append(
-              h('span', { class: 'maze-treasure' }, icon)
-            );
+            if (treasure.type === 'coin') {
+              cell.append(h('i', { class: 'maze-coin', title: 'coin' }));
+            } else {
+              cell.append(h('span', { class: 'maze-treasure' }, treasure.type === 'gift' ? '🎁' : '★'));
+            }
           }
 
           cells.push(cell);
@@ -899,6 +902,14 @@ window.FoxMaze = {
         setTimeout(() => {
           board.classList.remove('bump');
         }, 180);
+
+        if (this.coins > 0) {
+          this.coins -= 1;
+          status.textContent = 'You hit a tree. −1 coin';
+          updateWallet();
+        } else {
+          status.textContent = 'You hit a tree.';
+        }
 
         return;
       }

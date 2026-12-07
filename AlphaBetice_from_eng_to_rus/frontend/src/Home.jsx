@@ -83,7 +83,7 @@ function HeroLisa() {
       <video
         ref={videoRef}
         className="hero-img hero-anim"
-        src="assets/video/lisa-eng-main.mp4?v=2"
+        src="assets/video/lisa-eng-main.mp4?v=3"
         autoPlay
         muted
         loop
