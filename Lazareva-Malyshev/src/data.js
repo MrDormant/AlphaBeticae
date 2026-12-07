@@ -48,8 +48,8 @@ export const lesson = {
           ru: "Урони́ли",
           tr: "u-ro-NI-li",
           en: "Means that anything was fallen.",
-          from: 0,
-          to: 5.18,
+          from: 8.5,
+          to: 15.74,
         },
         {
           kind: "ask",
@@ -58,8 +58,8 @@ export const lesson = {
           tr: "MISH-ku",
           en: "This word means a small bear, a teddy bear.",
           aside: "ми́шка is him when we name him. ми́шку is the same bear, when something happens to him.",
-          from: 5.2,
-          to: 10.42,
+          from: 15.74,
+          to: 26.4,
         },
         {
           kind: "ask",
@@ -67,8 +67,8 @@ export const lesson = {
           ru: "на пол",
           tr: "na pol",
           en: "на means on. пол means the floor.",
-          from: 10.4,
-          to: 14.34,
+          from: 26.3,
+          to: 38.36,
         },
       ],
     },
@@ -80,16 +80,16 @@ export const lesson = {
           ru: "Оторва́ли",
           tr: "o-tor-VA-li",
           en: "Means to be torn, in the past simple was torn.",
-          from: 14.3,
-          to: 20.52,
+          from: 42.7,
+          to: 53.54,
         },
         {
           kind: "say",
           ru: "ми́шке ла́пу",
           tr: "MISH-ke LA-pu",
           en: "The teddy bear's paw.",
-          from: 20.5,
-          to: 23.72,
+          from: 53.4,
+          to: 59.2,
         },
       ],
     },
@@ -102,8 +102,8 @@ export const lesson = {
           tr: "fsyo rav-NO",
           en: "Means don't care.",
           aside: "всё is spelled with ё and read [fsyo]. One syllable.",
-          from: 23.7,
-          to: 28.24,
+          from: 64.1,
+          to: 68.04,
         },
         {
           kind: "say",
@@ -111,16 +111,16 @@ export const lesson = {
           tr: "ye-VO",
           en: "Means him.",
           aside: "Spelled with г. Spoken with в: [ye-VO], not ye-go.",
-          from: 28.22,
-          to: 29.58,
+          from: 68.04,
+          to: 71.44,
         },
         {
           kind: "say",
           ru: "не бро́шу",
           tr: "nye BRO-shu",
           en: "Means I don't leave.",
-          from: 29.58,
-          to: 31.94,
+          from: 71.44,
+          to: 76.56,
         },
       ],
     },
@@ -133,23 +133,26 @@ export const lesson = {
           tr: "po-to-MU shto",
           en: "Means because.",
           aside: "что is spelled with ч and read [shto].",
-          from: 31.92,
-          to: 35.64,
+          from: 80.05,
+          to: 84.8,
         },
         {
           kind: "say",
           ru: "он хоро́ший",
           tr: "on kho-RO-shiy",
           en: "он means he. хоро́ший means nice.",
-          from: 35.62,
-          to: 38.29,
+          from: 85.1,
+          to: 92.6,
         },
       ],
     },
   ],
+  storyIntro: [0, 18.75],
   story: [
     {
       expect: "da",
+      ask: [19.35, 21.15],
+      reply: [21.65, 24.45],
       prompt: [
         { ru: "Урони́ли", tr: "u-ro-NI-li" },
         { ru: "ми́шку?", tr: "MISH-ku" },
@@ -162,6 +165,8 @@ export const lesson = {
     },
     {
       expect: "net",
+      ask: [25.2, 31.95],
+      reply: [32.65, 42.1],
       note: {
         ru: "Ма́шка",
         tr: "MASH-ka",
@@ -181,6 +186,8 @@ export const lesson = {
     },
     {
       expect: "da",
+      ask: [45.65, 49.8],
+      reply: [50.6, 54.4],
       prompt: [
         { ru: "Урони́ли", tr: "u-ro-NI-li" },
         { ru: "ми́шку", tr: "MISH-ku" },
@@ -198,6 +205,8 @@ export const lesson = {
     },
     {
       expect: "da",
+      ask: [54.42, 58.35],
+      reply: [58.65, 63.55],
       prompt: [
         { ru: "Оторва́ли", tr: "o-tor-VA-li" },
         { ru: "ми́шке", tr: "MISH-ke" },
@@ -213,6 +222,8 @@ export const lesson = {
     },
     {
       expect: "net",
+      ask: [64.55, 72.35],
+      reply: [72.7, 81.35],
       note: { ru: "у́хо", tr: "U-kho", en: "an ear." },
       prompt: [
         { ru: "Оторва́ли", tr: "o-tor-VA-li" },
@@ -233,6 +244,8 @@ export const lesson = {
     },
     {
       expect: "net",
+      ask: [82.1, 89.9],
+      reply: [90.3, 96.75],
       note: { ru: "Я", tr: "ya", en: "I." },
       prompt: [
         { ru: "Я", tr: "ya" },
@@ -251,6 +264,8 @@ export const lesson = {
     },
     {
       expect: "da",
+      ask: [97, 103.95],
+      reply: [104.5, 109.55],
       note: { ru: "Почему́?", tr: "po-che-MU", en: "why?" },
       prompt: [
         { ru: "Почему́?", tr: "po-che-MU" },

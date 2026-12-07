@@ -1,4 +1,5 @@
-import story from "../audio/Новая запись 43.m4a?url";
-import words from "../audio/Новая запись 4.m4a?url";
+import story from "../audio/mishka-read.m4a?url";
+import words from "../audio/mishka-words.m4a?url";
+import mini from "../audio/mishka-story.m4a?url";
 
-export const clips = { story, words };
+export const clips = { story, words, mini };
