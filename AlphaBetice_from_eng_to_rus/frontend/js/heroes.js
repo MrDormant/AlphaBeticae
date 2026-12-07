@@ -188,15 +188,17 @@ Ex.vowelChant = (ctx) => {
       running = true;
       btn.disabled = true;
       if (BOOK.chantAudio && typeof ClipAudio !== 'undefined') {
-        const lead = 1.25;
-        const gap = 0.62;
+        const marks = (typeof VowelAudio !== 'undefined' && VowelAudio.segments)
+          ? VowelAudio.segments
+          : vowels.map((_, i) => [0.18 + i * 0.95, 0.18 + (i + 1) * 0.95]);
         vowels.forEach((_, i) => {
+          const [start, end] = marks[i] || [0, 0.6];
           setTimeout(() => {
             if (!document.body.contains(btn)) return;
             cells.forEach((c, n) => { if (n !== i) highlight(c, false); });
             highlight(cells[i], true);
-            setTimeout(() => highlight(cells[i], false), gap * 1000 - 40);
-          }, (lead + i * gap) * 1000);
+            setTimeout(() => highlight(cells[i], false), Math.max(180, (end - start) * 1000 - 40));
+          }, start * 1000);
         });
         await ClipAudio.playThrough(BOOK.chantAudio);
       } else if (typeof VowelAudio !== 'undefined') {

@@ -245,6 +245,36 @@ function playKnown(text, lang) {
   Speech.say(text, lang);
 }
 
+function answerBad(ctx) {
+  Sfx.bad();
+  if (ctx?.mistake) ctx.mistake();
+}
+
+function vowelClipForLetter(letter) {
+  const ch = String(letter || '').toUpperCase();
+  const map = { А: 'A', О: 'O', Э: 'E', Ы: 'Y', И: 'I', У: 'U', A: 'A', O: 'O', E: 'E', Y: 'Y', I: 'I', U: 'U' };
+  const key = map[ch];
+  if (!key || !window.BOOK || !BOOK.chantVowels) return null;
+  const v = BOOK.chantVowels.find((item) => item.en === key);
+  return (v && v.audio) || null;
+}
+
+function playAlphabetName(letter, opts = {}) {
+  const ch = String(letter || '');
+  const clip = vowelClipForLetter(ch);
+  const lang = /[А-Яа-яЁё]/.test(ch) ? 'ru' : 'en';
+  if (clip && typeof ClipAudio !== 'undefined') {
+    const run = opts.wait ? ClipAudio.playThrough(clip) : ClipAudio.play(clip);
+    return Promise.resolve(run).catch(() => Speech.say(ch, lang));
+  }
+  Speech.say(ch, lang);
+  return Promise.resolve();
+}
+
+function playEnglishWordEn(en) {
+  Speech.say(en, 'en');
+}
+
 function listenBtn(text, lang = 'en', label) {
   return h('button', {
     class: 'listen', title: L('Послушать', 'Listen'), type: 'button',

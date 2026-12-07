@@ -266,6 +266,7 @@ function renderHome() {
         ? 'Finish lesson 1 — Aа, Oо, Ээ, Ыы, Ии and Уу join your team.'
         : 'Пройди первый урок, и в команде появятся гласные A O E I U.')),
     h('section', { class: 'games' },
+      h('a', { class: 'game-card', href: '#/maze' }, h('span', { class: 'gc-icon' }, '🦊'), h('b', null, IS_EN_RU ? 'Fox maze' : 'Лабиринт Лисы'), h('span', null, IS_EN_RU ? 'Collect a Russian word in the forest' : 'Собери слово из букв в лесу')),
       h('a', { class: 'game-card', href: '#/cubes' }, h('span', { class: 'gc-icon' }, '🎲'), h('b', null, IS_EN_RU ? 'Syllable cubes' : 'Кубики со слогами'), h('span', null, IS_EN_RU ? 'Spin cubes and build words' : 'Крути кубики и собирай слова')),
       h('a', { class: 'game-card', href: '#/alphabet' }, h('span', { class: 'gc-icon' }, '🔤'), h('b', null, IS_EN_RU ? 'Russian alphabet' : 'Русский алфавит'), h('span', null, IS_EN_RU ? 'Letters from the book' : 'Буквы со страниц книги')),
       h('a', { class: 'game-card', href: '#/profile' }, h('span', { class: 'gc-icon' }, '🏅'), h('b', null, IS_EN_RU ? 'Profile' : 'Личный кабинет'), h('span', null, IS_EN_RU ? 'Stars, lessons, motivation' : 'Звёзды, уроки, мотивация и реакция'))),
@@ -397,6 +398,13 @@ function insertPoem(lesson, steps) {
   const closingPoem = window.POEMS && (window.POEMS[lesson.id] || window.POEMS[1]);
   const closing = poemStep(closingPoem, { closing: true });
   if (closing) out.push(closing);
+  const ownRu = window.POEMS && window.POEMS[lesson.id];
+  if (ownRu && typeof Ex.poemFoxLexis === 'function' && window.POEM_MATCH && window.POEM_MATCH[lesson.id]) {
+    out.push({
+      title: L('Слово с Лисой', 'Word with the Fox'),
+      render: (ctx) => Ex.poemFoxLexis(null, ownRu, ctx, lesson.id),
+    });
+  }
   return out;
 }
 
@@ -413,11 +421,27 @@ function lessonSteps(lesson) {
     return insertPoem(lesson, steps);
   }
 
-  const steps = [
+  const steps = [];
+  if (lesson.hintAudio) {
+    steps.push({
+      title: L('Буква', 'The letter'),
+      render: (ctx) => {
+        ctx.done();
+        const play = () => {
+          if (typeof ClipAudio !== 'undefined') ClipAudio.playThrough(lesson.hintAudio);
+        };
+        setTimeout(play, 250);
+        return h('div', null,
+          h('p', { class: 'task' }, lesson.hint || L('Послушай букву.', 'Listen to the letter.')),
+          h('button', { class: 'btn primary big', type: 'button', onclick: play }, L('🔊 Слушать', '🔊 Listen')));
+      },
+    });
+  }
+  steps.push(
     { title: '1. Syllable table', render: (ctx) => Ex.syllableTable(lesson.syllables, ctx) },
     { title: '2. Read', render: (ctx) => Ex.wordCards(lesson.words, ctx) },
     { title: '3. Read', render: (ctx) => Ex.reading(lesson, ctx) },
-  ];
+  );
   (lesson.traces || []).forEach((lines, i) => {
     steps.push({
       title: (lesson.traceTitles && lesson.traceTitles[i]) || 'Trace words',
@@ -955,6 +979,15 @@ function cubePrintMode() {
     })));
 }
 
+function renderFoxMazePage() {
+  view().replaceChildren(h('div', { class: 'page' },
+    h('div', { class: 'player-head' }, h('a', { class: 'close', href: '#/' }, '✕'), h('div', { class: 'player-title' }, L('Лабиринт Лисы', 'Fox maze'))),
+    h('p', { class: 'task' }, L(
+      'Лиса бежит по лесу. Собери буквы по порядку — получится русское слово!',
+      'The fox runs through the forest. Collect the letters in order — you will get a Russian word!')),
+    window.FoxMaze ? window.FoxMaze.mount({ compact: false }) : h('p', { class: 'muted' }, L('Игра ещё загружается.', 'The game is still loading.'))));
+}
+
 function renderCubes() {
   const modes = [
     { id: 'word', label: L('🧩 Собери слово', '🧩 Build a word'), render: cubeWordMode },
@@ -1000,6 +1033,7 @@ function route() {
   if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
   if (typeof VowelAudio !== 'undefined') VowelAudio.stop();
   if (typeof PoemPlayer !== 'undefined') PoemPlayer.stop();
+  if (typeof FoxMaze !== 'undefined' && FoxMaze.stopSong) FoxMaze.stopSong();
   const [, kind, id] = location.hash.replace(/^#/, '').split('/');
   const playing = kind === 'lesson' || kind === 'reading' || kind === 'final';
   if (!playing) LessonTracker.abandon();
@@ -1012,6 +1046,7 @@ function route() {
   }
   if (kind === 'auth') renderAuth();
   else if (kind === 'lesson' || kind === 'reading' || kind === 'final') renderPlayer(kind, id);
+  else if (kind === 'maze') renderFoxMazePage();
   else if (kind === 'cubes') renderCubes();
   else if (kind === 'alphabet') renderAlphabet();
   else if (kind === 'profile') renderProfile();

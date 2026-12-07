@@ -123,3 +123,35 @@ window.POEMS = {
     ],
   },
 };
+
+window.POEM_MATCH = {
+  1: [
+    { en: 'hello', ru: ['здравствуй'] },
+    { en: 'see', ru: ['видеть'] },
+    { en: 'friends', ru: ['друзья'] },
+  ],
+  2: [
+    { en: 'Nina', ru: ['нина'] },
+    { en: 'name', ru: ['зовут'] },
+    { en: 'one', ru: ['раз'] },
+    { en: 'three', ru: ['три'] },
+  ],
+  3: [
+    { en: 'love', ru: ['люблю', 'любят'] },
+    { en: 'mommy', ru: ['маму'] },
+    { en: 'daddy', ru: ['папу'] },
+    { en: 'family', ru: ['семью'] },
+  ],
+  4: [
+    { en: 'Rome', ru: ['рим'] },
+    { en: 'Rio', ru: ['рио'] },
+    { en: 'sunny', ru: ['солнце'] },
+    { en: 'come', ru: ['поезжай'] },
+  ],
+  5: [
+    { en: 'lemon', ru: ['лимон'] },
+    { en: 'melon', ru: ['дын'] },
+    { en: 'llama', ru: ['лама'] },
+    { en: 'yellow', ru: ['желт'] },
+  ],
+};

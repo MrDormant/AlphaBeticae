@@ -142,6 +142,11 @@ export default function Home() {
       </section>
 
       <section className="games">
+        <a className="game-card" href="#/maze">
+          <span className="gc-icon">🦊</span>
+          <b>Fox maze</b>
+          <span>Collect a Russian word in the forest</span>
+        </a>
         <a className="game-card" href="#/cubes">
           <span className="gc-icon">🎲</span>
           <b>Syllable cubes</b>

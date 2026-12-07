@@ -82,6 +82,7 @@ main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
 .games .game-card:nth-child(1) { animation-delay: 0.05s; }
 .games .game-card:nth-child(2) { animation-delay: 0.12s; }
 .games .game-card:nth-child(3) { animation-delay: 0.19s; }
+.games .game-card:nth-child(4) { animation-delay: 0.26s; }
 
 /* ---------- Кнопки ---------- */
 
@@ -182,7 +183,7 @@ video.hero-img { display: block; background: transparent; pointer-events: none; 
 .strip-l.new { background: var(--yellow); animation: pop 0.6s ease 2; }
 @keyframes pop { 50% { transform: scale(1.25); } }
 
-.games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 18px; }
 .game-card {
   display: flex; flex-direction: column; gap: 2px;
   background: linear-gradient(135deg, #fff, #fffde7); border: 3px solid #ffe082;
@@ -1176,6 +1177,238 @@ figcaption { font-weight: 900; font-size: 22px; }
   cursor: pointer;
 }
 .poem-play.hide { display: none; }
+
+.poem-hunt-wrap { display: grid; gap: 12px; }
+.poem-task-focus { display: flex; justify-content: center; }
+.poem-task-en {
+  min-width: 140px; min-height: 72px; padding: 8px 22px;
+  border: 4px solid #f9a825; border-radius: 18px;
+  background: #fff59d; color: #e65100;
+  font: inherit; font-weight: 900; font-size: 36px; letter-spacing: 0.04em;
+  cursor: pointer;
+  animation: maze-glow 1.1s ease-in-out infinite;
+}
+.poem-task-say {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
+}
+.poem-hunt-poem {
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-align: center;
+}
+.poem-hunt-line {
+  margin: 0 0 8px;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.7;
+}
+.poem-hunt-line:last-child { margin-bottom: 0; }
+.poem-hunt-word {
+  display: inline;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  color: inherit;
+}
+.poem-hunt-word:hover { background: #f1f8e9; }
+.poem-hunt-word.ok { background: #c8e6c9; color: var(--green); cursor: default; }
+.poem-hunt-word.bad { background: #ffcdd2; }
+.poem-hunt-word.target {
+  background: #fff59d;
+  box-shadow: 0 0 0 3px #f9a825;
+  animation: maze-glow 1.1s ease-in-out infinite;
+}
+.poem-hunt-word.dim { opacity: 0.42; }
+.poem-hunt-punct { padding: 0 2px; }
+.poem-hunt-count {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  color: var(--green);
+}
+.fox-lexis { display: grid; gap: 12px; justify-items: center; }
+.fox-lexis-hero { display: flex; justify-content: center; }
+.fox-lexis-mascot { width: 88px; height: 88px; object-fit: contain; }
+.fox-lexis-slots { justify-content: center; }
+.fox-abc {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(36px, 1fr));
+  gap: 6px;
+  width: min(100%, 420px);
+}
+.fox-abc.bump { animation: maze-bump 0.18s; }
+.fox-abc-letter {
+  position: relative;
+  min-height: 44px;
+  border: 3px solid #e0e0e0;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-weight: 900;
+  font-size: 20px;
+  cursor: pointer;
+}
+.fox-abc-letter.dim { opacity: 0.38; }
+.fox-abc-letter.target {
+  opacity: 1;
+  background: #fff59d;
+  border-color: #f9a825;
+  box-shadow: 0 0 10px rgba(249, 168, 37, 0.7);
+  animation: maze-glow 1.1s ease-in-out infinite;
+  z-index: 1;
+}
+.fox-abc-hero {
+  position: absolute;
+  top: -16px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.fox-dance-inline {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  max-height: 380px;
+  margin: 8px auto 0;
+  border-radius: 16px;
+  object-fit: contain;
+  background: #e8eee8;
+}
+
+.fox-maze {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.maze-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  justify-content: center;
+  font-weight: 800;
+}
+.maze-kicker { color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+.maze-en { font-size: 22px; }
+.maze-focus {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: #fff8e1; border: 3px solid #ffe082; border-radius: 18px;
+  padding: 8px 16px;
+}
+.maze-focus-label { font-weight: 800; color: #f57f17; }
+.maze-focus-letter {
+  min-width: 56px; height: 56px; padding: 0 10px; border-radius: 14px;
+  background: #fff59d; border: 3px solid #f9a825;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 36px;
+  animation: maze-glow 1.1s ease-in-out infinite;
+}
+.maze-focus-count { font-weight: 900; color: var(--green); font-size: 20px; }
+.maze-stars { min-height: 1.2em; font-weight: 900; color: #f9a825; font-size: 20px; }
+.maze-slots { display: flex; gap: 8px; }
+.maze-slots.pop { animation: maze-pop 0.28s ease; }
+@keyframes maze-pop { 50% { transform: scale(1.12); } }
+.maze-slot {
+  width: 42px; height: 46px; border-radius: 12px;
+  background: #f1f8e9; border: 3px dashed #aed581;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 24px; color: #9ccc65;
+}
+.maze-slot.got { background: #c8e6c9; border-style: solid; border-color: var(--green); }
+.maze-slot.next {
+  background: #fff59d;
+  border-style: solid;
+  border-color: #f9a825;
+  animation: maze-glow 1.1s ease-in-out infinite;
+}
+.maze-board {
+  display: grid;
+  width: min(100%, 560px);
+  aspect-ratio: 15 / 13;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #1b5e20;
+  outline: none;
+  touch-action: none;
+}
+.fox-maze.compact .maze-board { aspect-ratio: 11 / 9; width: min(100%, 480px); }
+.maze-board:focus { box-shadow: 0 0 0 3px #ffe082; }
+.maze-board.bump { animation: maze-bump 0.18s; }
+@keyframes maze-bump { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.maze-cell {
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 0;
+  overflow: hidden;
+}
+.maze-cell.wall { background: #14532d; }
+.maze-cell.path { background: #e8f5e9; }
+.maze-cell.seen { background: #dcedc8; }
+.maze-cell.fox { background: #fff8e1; }
+.maze-cell.dim { opacity: 0.42; }
+.maze-cell.target {
+  background: #fff59d;
+  box-shadow: inset 0 0 0 2px #f9a825, 0 0 10px rgba(249, 168, 37, 0.7);
+  animation: maze-glow 1.1s ease-in-out infinite;
+  z-index: 1;
+}
+.maze-bush { font-size: clamp(10px, 2.4vw, 16px); line-height: 1; opacity: 0.85; }
+.maze-letter { font-weight: 900; font-size: clamp(14px, 3.4vw, 22px); }
+.maze-letter.target { filter: drop-shadow(0 0 4px #fbc02d); }
+@keyframes maze-glow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.maze-fox {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  pointer-events: none;
+  animation: maze-fox-idle 1.2s ease-in-out infinite;
+}
+.maze-fox.flip { transform: scaleX(-1); animation-name: maze-fox-idle-flip; }
+@keyframes maze-fox-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes maze-fox-idle-flip {
+  0%, 100% { transform: scaleX(-1) translateY(0); }
+  50% { transform: scaleX(-1) translateY(-3px); }
+}
+.maze-status { margin: 0; text-align: center; font-weight: 800; font-size: 20px; color: var(--green); min-height: 1.4em; }
+.maze-next.hide { display: none; }
+.maze-pad {
+  display: grid;
+  grid-template-columns: 64px 64px 64px;
+  grid-template-rows: 56px 56px;
+  gap: 8px;
+  justify-content: center;
+}
+.maze-dir {
+  border: 0; border-radius: 16px; background: var(--green); color: #fff;
+  font: inherit; font-weight: 900; font-size: 22px; cursor: pointer;
+  box-shadow: 0 4px 0 #2e7d32;
+  touch-action: none;
+  user-select: none;
+}
+.maze-dir:active { transform: translateY(2px); box-shadow: 0 1px 0 #2e7d32; }
+.maze-dir.d0 { grid-column: 2; grid-row: 1; }
+.maze-dir.d1 { grid-column: 1; grid-row: 2; }
+.maze-dir.d2 { grid-column: 3; grid-row: 2; }
+.maze-dir.d3 { grid-column: 2; grid-row: 2; }
 
 /* ---------- Мобильные ---------- */
 

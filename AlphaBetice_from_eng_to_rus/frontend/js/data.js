@@ -15,7 +15,7 @@ window.BOOK = (() => {
     NA: 'assets/audio/l2/syl-na.m4a', NO: 'assets/audio/l2/syl-no.m4a', NE: 'assets/audio/l2/syl-ne.m4a',
     NY: 'assets/audio/l2/syl-ny.m4a', NI: 'assets/audio/l2/syl-ni.m4a', NU: 'assets/audio/l2/syl-nu.m4a',
     TA: 'assets/audio/syl/ta.m4a', TO: 'assets/audio/syl/to.m4a', TE: 'assets/audio/syl/te.m4a',
-    TI: 'assets/audio/syl/ti.m4a', TY: 'assets/audio/l3/ty.m4a?v=3', TU: 'assets/audio/syl/tu.m4a',
+    TI: 'assets/audio/syl/ti.m4a', TY: 'assets/audio/l3/ty.m4a?v=4', TU: 'assets/audio/syl/tu.m4a',
     KA: 'assets/audio/syl/ka.m4a', KO: 'assets/audio/syl/ko.m4a',
     KI: 'assets/audio/syl/ki.m4a', KU: 'assets/audio/syl/ku.m4a',
     SA: 'assets/audio/syl/sa.m4a', SO: 'assets/audio/syl/so.m4a', SE: 'assets/audio/syl/se.m4a',
@@ -30,10 +30,10 @@ window.BOOK = (() => {
   const sylK = syl('K', 'К', 'k');
   const sylS = syl('S', 'С', 's');
   const WORD_AUDIO = {
-    Anna: 'assets/audio/l2/anna.m4a?v=2',
-    Nina: 'assets/audio/l2/nina.m4a?v=2',
-    Inna: 'assets/audio/l2/inna.m4a?v=2',
-    Nonna: 'assets/audio/l2/nonna.m4a?v=2',
+    Anna: 'assets/audio/l2/anna.m4a?v=3',
+    Nina: 'assets/audio/l2/nina.m4a?v=3',
+    Inna: 'assets/audio/l2/inna.m4a?v=3',
+    Nonna: 'assets/audio/l2/nonna.m4a?v=3',
     And: 'assets/audio/l2/i.m4a',
     But: 'assets/audio/l2/no.m4a',
     On: 'assets/audio/l2/na.m4a',
@@ -45,8 +45,8 @@ window.BOOK = (() => {
     They: 'assets/audio/l2/oni.m4a',
     Nata: 'assets/audio/words/nata.m4a',
     Anton: 'assets/audio/words/anton.m4a',
-    'Here is/ are': 'assets/audio/l3/tut.m4a?v=3',
-    'You (singular form)': 'assets/audio/l3/ty.m4a?v=3',
+    'Here is/ are': 'assets/audio/l3/tut.m4a?v=4',
+    'You (singular form)': 'assets/audio/l3/ty.m4a?v=4',
   };
   const w = (en, cyr, ru, name = false) => ({ en, cyr, ru, name, audio: WORD_AUDIO[en] || null });
 
@@ -54,6 +54,7 @@ window.BOOK = (() => {
     A: 'assets/audio/vowels/a.m4a',
     O: 'assets/audio/vowels/o.m4a',
     E: 'assets/audio/vowels/e.m4a',
+    Y: 'assets/audio/vowels/y.m4a',
     I: 'assets/audio/vowels/i.m4a',
     U: 'assets/audio/vowels/u.m4a',
   };
@@ -118,6 +119,7 @@ window.BOOK = (() => {
       title: 'The Russian letter [en] Н [н] sounds like English Nn [n]',
       letters: [{ en: 'N', ru: 'Н' }],
       hint: 'English Nn [n] sounds like Russian Н [н]',
+      hintAudio: 'assets/audio/l2/hint.m4a',
       image: 'lesson2',
       syllables: sylN,
       words: [
@@ -179,6 +181,7 @@ window.BOOK = (() => {
       title: 'The Russian letter [te] Т [т] sounds like English Tt [t]',
       letters: [{ en: 'T', ru: 'Т' }],
       hint: 'English Tt [t] sounds like Russian Т [т]',
+      hintAudio: 'assets/audio/l3/hint.m4a',
       image: 'lesson3',
       syllables: sylT,
       words: [
@@ -188,7 +191,7 @@ window.BOOK = (() => {
       text: 'Инна, Анна, Ната, Антон. Here is Inna. Тут Инна. Here is Anna. Тут Анна. Here is Nata. Тут Ната. Here is Anton. Тут Антон. He is here. Он тут. She is here. Она тут. They are here. Они тут. Does Nata have tomatoes? У Наты tomatoes? Are you Anton? Ты Антон? You are Anna. Ты Анна.',
       textAudio: 'assets/audio/l3/text.m4a',
       readFive: 'Инна, Анна, Ната, Антон. Тут Инна. Тут Анна. Тут Ната. Тут Антон. Он тут. Она тут. Они тут. Ты Антон? Ты Анна.',
-      readFiveAudio: 'assets/audio/l3/read5.m4a?v=3',
+      readFiveAudio: 'assets/audio/l3/read5.m4a?v=4',
       remember: [
         ['ОН', 'HE'], ['ОНА', 'SHE'], ['ОНО', 'IT'], ['ОНИ', 'THEY'], ['ТЫ', 'YOU'],
       ],

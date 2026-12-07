@@ -12136,6 +12136,11 @@ function g1() {
       Z.length ? /* @__PURE__ */ z.jsx("div", { className: "strip", children: Z.map((W, dl) => /* @__PURE__ */ z.jsx("span", { className: "strip-l", children: /* @__PURE__ */ z.jsx(cm, { text: W }) }, dl)) }) : /* @__PURE__ */ z.jsx("p", { className: "muted", children: "Finish lesson 1 — Aа, Oо, Ээ, Ыы, Ии and Уу join your team." })
     ] }),
     /* @__PURE__ */ z.jsxs("section", { className: "games", children: [
+      /* @__PURE__ */ z.jsxs("a", { className: "game-card", href: "#/maze", children: [
+        /* @__PURE__ */ z.jsx("span", { className: "gc-icon", children: "🦊" }),
+        /* @__PURE__ */ z.jsx("b", { children: "Fox maze" }),
+        /* @__PURE__ */ z.jsx("span", { children: "Collect a Russian word in the forest" })
+      ] }),
       /* @__PURE__ */ z.jsxs("a", { className: "game-card", href: "#/cubes", children: [
         /* @__PURE__ */ z.jsx("span", { className: "gc-icon", children: "🎲" }),
         /* @__PURE__ */ z.jsx("b", { children: "Syllable cubes" }),

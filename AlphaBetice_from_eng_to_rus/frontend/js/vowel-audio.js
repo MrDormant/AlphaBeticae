@@ -45,8 +45,15 @@ const ClipAudio = {
 const VowelAudio = {
   src: 'assets/audio/vowel-chant.wav',
   order: ['A', 'O', 'E', 'Y', 'I', 'U'],
-  duration: 4.779,
-  segments: null,
+  duration: 5.97,
+  segments: [
+    [1.40, 1.82],
+    [1.82, 2.18],
+    [2.18, 2.72],
+    [3.36, 3.90],
+    [3.92, 4.48],
+    [4.48, 5.20],
+  ],
   _audio: null,
   _timers: [],
   isPlaying() {
