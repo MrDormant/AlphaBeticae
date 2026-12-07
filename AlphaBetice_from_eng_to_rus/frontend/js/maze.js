@@ -100,8 +100,12 @@ window.FoxMaze = {
     { ru: 'АНТОН', en: 'Anton' },
     { ru: 'ТУТ', en: 'here' },
     { ru: 'ТЫ', en: 'you' },
-    { ru: 'НОТА', en: 'note' },
   ],
+
+  voicedWords() {
+    const speak = (typeof BOOK !== 'undefined' && BOOK.speak) || {};
+    return this.WORDS.filter((w) => speak[String(w.ru || '').toUpperCase()]);
+  },
 
   SHOP: [
     {
@@ -133,8 +137,9 @@ window.FoxMaze = {
     const cols = compact ? 11 : 15;
     const rows = compact ? 9 : 13;
 
-    let word = this.WORDS[
-      Math.floor(Math.random() * this.WORDS.length)
+    const voiced = this.voicedWords();
+    let word = voiced[
+      Math.floor(Math.random() * voiced.length)
     ];
 
     let collected = 0;
@@ -149,8 +154,6 @@ window.FoxMaze = {
     let seen = new Set();
 
     let holdTimer = 0;
-    let sayGen = 0;
-
     // Таймер ограничения скорости движения.
     // Объявляется здесь, а не внутри tryMove().
     let lastMoveAt = 0;
@@ -183,7 +186,6 @@ window.FoxMaze = {
       class: 'btn primary maze-next hide',
       type: 'button',
       onclick: () => {
-        sayGen++;
         nextBtn.classList.add('hide');
 
         word = this.pickWord(word.ru);
@@ -214,8 +216,9 @@ window.FoxMaze = {
     ];
 
     this.pickWord = (prev) => {
-      const pool = this.WORDS.filter((w) => w.ru !== prev);
-      return randomItem(pool.length ? pool : this.WORDS);
+      const all = this.voicedWords();
+      const pool = all.filter((w) => w.ru !== prev);
+      return randomItem(pool.length ? pool : all);
     };
 
     const neighbors = (x, y) => [
@@ -940,33 +943,10 @@ window.FoxMaze = {
           if (collected >= word.ru.length) {
             paintBoard();
             win();
-
-            const gen = ++sayGen;
-
-            const letter =
-              typeof playAlphabetName === 'function'
-              ? playAlphabetName(hit.ch, { wait: true })
-              : Promise.resolve();
-
-            Promise.resolve(letter)
-              .then(() => new Promise((resolve) =>
-                setTimeout(resolve, 1000)
-              ))
-              .then(() => {
-                if (gen !== sayGen) return;
-
-                if (typeof playEnglishWordEn === 'function') {
-                  playEnglishWordEn(word.ru);
-                }
-              });
-
+            if (typeof playEnglishWordEn === 'function') {
+              playEnglishWordEn(word.ru);
+            }
             return;
-          }
-
-          if (typeof playAlphabetName === 'function') {
-            playAlphabetName(hit.ch);
-          } else if (typeof Speech !== 'undefined') {
-            Speech.say(hit.ch, 'ru');
           }
 
           status.textContent =

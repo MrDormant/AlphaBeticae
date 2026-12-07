@@ -905,11 +905,15 @@ figcaption { font-weight: 900; font-size: 22px; }
 .wc-target { text-align: center; font-size: 22px; font-weight: 800; margin: 6px 0; }
 .wc-target .listen { vertical-align: middle; margin-left: 6px; }
 .wc-hint { display: block; font-size: 14px; font-weight: 600; color: #78909c; }
-.word-cubes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 26px 0 10px; }
+.word-cubes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px 54px; margin: 40px 0 16px; }
 .scene.small {
-  width: 104px; height: 104px; margin: 14px 6px; padding: 0; border: 0; background: none; cursor: pointer;
+  width: 104px; height: 104px; margin: 16px 8px; padding: 0; border: 0; background: none; cursor: pointer;
   perspective: 500px; -webkit-tap-highlight-color: transparent;
 }
+.word-cubes .scene.small:nth-child(1) { transform: translate(-18px, 14px) rotate(-7deg); }
+.word-cubes .scene.small:nth-child(2) { transform: translate(10px, -18px) rotate(6deg); }
+.word-cubes .scene.small:nth-child(3) { transform: translate(20px, 16px) rotate(-4deg); }
+.word-cubes .scene.small:nth-child(4) { transform: translate(-8px, -12px) rotate(8deg); }
 .cube.small { transition: transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .cube.small .face { font-size: 38px; border-width: 4px; border-radius: 16px; }
 .cube.small .f0 { transform: translateZ(52px); }

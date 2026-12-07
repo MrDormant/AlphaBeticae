@@ -841,7 +841,6 @@ function cubeSyllableMode() {
 const CUBE_ORIENT = [[0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]];
 const CUBE_TILT = 'rotateX(-14deg) rotateY(18deg)';
 
-const CHUNK_LETTER = { A: 'А', O: 'О', E: 'Э', Y: 'Ы', I: 'И', U: 'У', N: 'Н', T: 'Т', K: 'К', S: 'С' };
 // One take of each syllable. The lesson files repeat it, and that repeat was playing on every turn.
 const CUBE_SYL = {
   NA: 'assets/audio/cubes/na.m4a', NO: 'assets/audio/cubes/no.m4a', NE: 'assets/audio/cubes/ne.m4a',
@@ -862,34 +861,24 @@ const CUBE_WORD_AUDIO = {
   Nata: 'assets/audio/words/nata.m4a',
   Anton: 'assets/audio/words/anton.m4a',
 };
-const CUBE_WORD_RU = {
-  Anna: 'Анна', Nina: 'Нина', Inna: 'Инна', Nonna: 'Нонна',
-  Nata: 'Ната', Anton: 'Антон', Nikita: 'Никита', Nika: 'Ника',
-  cat: 'кот', duck: 'утка', 'who?': 'кто', 'how?': 'как',
-};
 
 function playChunk(latin) {
   const key = String(latin).toUpperCase();
   const src = CUBE_SYL[key];
   if (src && typeof ClipAudio !== 'undefined') return ClipAudio.playThrough(src);
-  const cyr = [...key].map((ch) => CHUNK_LETTER[ch] || '').join('');
-  if (cyr) return Speech.sayAsync(cyr, 'ru');
   return Promise.resolve();
 }
 
 function playCubeWord(word) {
   const src = CUBE_WORD_AUDIO[word.ru];
   if (src && typeof ClipAudio !== 'undefined') return ClipAudio.playThrough(src);
-  const say = CUBE_WORD_RU[word.ru];
-  if (say) return Speech.sayAsync(say, 'ru');
   return Promise.resolve();
 }
 
 const CUBE_WORDS = [
   ['NA|NA', 'Anna'], ['NI|NA', 'Nina'], ['IN|NA', 'Inna'], ['NO|N|NA', 'Nonna'],
-  ['NA|TA', 'Nata'], ['AN|TON', 'Anton'], ['NI|KI|TA', 'Nikita'], ['NI|KA', 'Nika'],
-  ['KOT', 'cat'], ['UT|KA', 'duck'], ['KTO', 'who?'], ['KAK', 'how?'],
-].map(([parts, ru]) => ({ parts: parts.split('|'), en: parts.replace(/\|/g, ''), ru }));
+  ['NA|TA', 'Nata'], ['AN|TON', 'Anton'],
+].filter(([, ru]) => CUBE_WORD_AUDIO[ru]).map(([parts, ru]) => ({ parts: parts.split('|'), en: parts.replace(/\|/g, ''), ru }));
 
 // Режим «Собери слово»: поворачивай кубики, пока на них не сложится слово.
 function cubeWordMode() {
