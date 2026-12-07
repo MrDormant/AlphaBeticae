@@ -1,0 +1,321 @@
+/** Lesson 0. One story, four passes: read, ask, yes/no, find. */
+export const lesson = {
+  title: "Мишка",
+  grid: [
+    "ЕЗХОРОШИЙЭ",
+    "КФЗФОУОИДЁ",
+    "ЯЫУБЩРПФЪС",
+    "ЛАПУЬООСЛМ",
+    "ПЧПМДНЛНЫИ",
+    "ОТЫОБИОЫНШ",
+    "ТОУНЕЛЛРЕК",
+    "ОЩИПГИНАЭА",
+    "МГОТОРВАЛИ",
+    "УЙТЁЗБРОШУ",
+  ],
+  lines: [
+    [
+      { ru: "Урони́ли", tr: "u-ro-NI-li" },
+      { ru: "ми́шку", tr: "MISH-ku" },
+      { ru: "на", tr: "na" },
+      { ru: "пол,", tr: "pol" },
+    ],
+    [
+      { ru: "Оторва́ли", tr: "o-tor-VA-li" },
+      { ru: "ми́шке", tr: "MISH-ke" },
+      { ru: "ла́пу.", tr: "LA-pu" },
+    ],
+    [
+      { ru: "Всё", tr: "fsyo" },
+      { ru: "равно́", tr: "rav-NO" },
+      { ru: "его́", tr: "ye-VO" },
+      { ru: "не", tr: "nye" },
+      { ru: "бро́шу,", tr: "BRO-shu" },
+    ],
+    [
+      { ru: "Потому́", tr: "po-to-MU" },
+      { ru: "что", tr: "shto" },
+      { ru: "он", tr: "on" },
+      { ru: "хоро́ший.", tr: "kho-RO-shiy" },
+    ],
+  ],
+  vocab: [
+    {
+      line: 0,
+      beats: [
+        {
+          kind: "say",
+          ru: "Урони́ли",
+          tr: "u-ro-NI-li",
+          en: "Means that anything was fallen.",
+          from: 0,
+          to: 5.18,
+        },
+        {
+          kind: "ask",
+          q: "What was fallen?",
+          ru: "ми́шку",
+          tr: "MISH-ku",
+          en: "This word means a small bear, a teddy bear.",
+          aside: "ми́шка is him when we name him. ми́шку is the same bear, when something happens to him.",
+          from: 5.2,
+          to: 10.42,
+        },
+        {
+          kind: "ask",
+          q: "Where was мишка fallen?",
+          ru: "на пол",
+          tr: "na pol",
+          en: "на means on. пол means the floor.",
+          from: 10.4,
+          to: 14.34,
+        },
+      ],
+    },
+    {
+      line: 1,
+      beats: [
+        {
+          kind: "say",
+          ru: "Оторва́ли",
+          tr: "o-tor-VA-li",
+          en: "Means to be torn, in the past simple was torn.",
+          from: 14.3,
+          to: 20.52,
+        },
+        {
+          kind: "say",
+          ru: "ми́шке ла́пу",
+          tr: "MISH-ke LA-pu",
+          en: "The teddy bear's paw.",
+          from: 20.5,
+          to: 23.72,
+        },
+      ],
+    },
+    {
+      line: 2,
+      beats: [
+        {
+          kind: "say",
+          ru: "Всё равно́",
+          tr: "fsyo rav-NO",
+          en: "Means don't care.",
+          aside: "всё is spelled with ё and read [fsyo]. One syllable.",
+          from: 23.7,
+          to: 28.24,
+        },
+        {
+          kind: "say",
+          ru: "его́",
+          tr: "ye-VO",
+          en: "Means him.",
+          aside: "Spelled with г. Spoken with в: [ye-VO], not ye-go.",
+          from: 28.22,
+          to: 29.58,
+        },
+        {
+          kind: "say",
+          ru: "не бро́шу",
+          tr: "nye BRO-shu",
+          en: "Means I don't leave.",
+          from: 29.58,
+          to: 31.94,
+        },
+      ],
+    },
+    {
+      line: 3,
+      beats: [
+        {
+          kind: "say",
+          ru: "Потому́ что",
+          tr: "po-to-MU shto",
+          en: "Means because.",
+          aside: "что is spelled with ч and read [shto].",
+          from: 31.92,
+          to: 35.64,
+        },
+        {
+          kind: "say",
+          ru: "он хоро́ший",
+          tr: "on kho-RO-shiy",
+          en: "он means he. хоро́ший means nice.",
+          from: 35.62,
+          to: 38.29,
+        },
+      ],
+    },
+  ],
+  story: [
+    {
+      expect: "da",
+      prompt: [
+        { ru: "Урони́ли", tr: "u-ro-NI-li" },
+        { ru: "ми́шку?", tr: "MISH-ku" },
+      ],
+      reply: [
+        { ru: "Да,", tr: "da" },
+        { ru: "урони́ли", tr: "u-ro-NI-li" },
+        { ru: "ми́шку.", tr: "MISH-ku" },
+      ],
+    },
+    {
+      expect: "net",
+      note: {
+        ru: "Ма́шка",
+        tr: "MASH-ka",
+        en: "a girl's name, Maria. Ма́шку is the same name, when something happens to her.",
+      },
+      prompt: [
+        { ru: "Урони́ли", tr: "u-ro-NI-li" },
+        { ru: "Ма́шку?", tr: "MASH-ku" },
+      ],
+      reply: [
+        { ru: "Нет,", tr: "nyet" },
+        { ru: "не", tr: "nye" },
+        { ru: "урони́ли.", tr: "u-ro-NI-li" },
+        { ru: "Урони́ли", tr: "u-ro-NI-li" },
+        { ru: "ми́шку.", tr: "MISH-ku" },
+      ],
+    },
+    {
+      expect: "da",
+      prompt: [
+        { ru: "Урони́ли", tr: "u-ro-NI-li" },
+        { ru: "ми́шку", tr: "MISH-ku" },
+        { ru: "на", tr: "na" },
+        { ru: "пол?", tr: "pol" },
+      ],
+      reply: [
+        { ru: "Да,", tr: "da" },
+        { ru: "да.", tr: "da" },
+        { ru: "Урони́ли", tr: "u-ro-NI-li" },
+        { ru: "ми́шку", tr: "MISH-ku" },
+        { ru: "на", tr: "na" },
+        { ru: "пол.", tr: "pol" },
+      ],
+    },
+    {
+      expect: "da",
+      prompt: [
+        { ru: "Оторва́ли", tr: "o-tor-VA-li" },
+        { ru: "ми́шке", tr: "MISH-ke" },
+        { ru: "ла́пу?", tr: "LA-pu" },
+      ],
+      reply: [
+        { ru: "Да,", tr: "da" },
+        { ru: "да.", tr: "da" },
+        { ru: "Оторва́ли", tr: "o-tor-VA-li" },
+        { ru: "ми́шке", tr: "MISH-ke" },
+        { ru: "ла́пу.", tr: "LA-pu" },
+      ],
+    },
+    {
+      expect: "net",
+      note: { ru: "у́хо", tr: "U-kho", en: "an ear." },
+      prompt: [
+        { ru: "Оторва́ли", tr: "o-tor-VA-li" },
+        { ru: "ми́шке", tr: "MISH-ke" },
+        { ru: "у́хо?", tr: "U-kho" },
+      ],
+      reply: [
+        { ru: "Нет,", tr: "nyet" },
+        { ru: "нет.", tr: "nyet" },
+        { ru: "Не", tr: "nye" },
+        { ru: "оторва́ли", tr: "o-tor-VA-li" },
+        { ru: "ми́шке", tr: "MISH-ke" },
+        { ru: "у́хо.", tr: "U-kho" },
+        { ru: "Оторва́ли", tr: "o-tor-VA-li" },
+        { ru: "ми́шке", tr: "MISH-ke" },
+        { ru: "ла́пу.", tr: "LA-pu" },
+      ],
+    },
+    {
+      expect: "net",
+      note: { ru: "Я", tr: "ya", en: "I." },
+      prompt: [
+        { ru: "Я", tr: "ya" },
+        { ru: "бро́шу", tr: "BRO-shu" },
+        { ru: "ми́шку?", tr: "MISH-ku" },
+      ],
+      reply: [
+        { ru: "Нет,", tr: "nyet" },
+        { ru: "нет.", tr: "nyet" },
+        { ru: "Всё", tr: "fsyo" },
+        { ru: "равно́", tr: "rav-NO" },
+        { ru: "его́", tr: "ye-VO" },
+        { ru: "не", tr: "nye" },
+        { ru: "бро́шу.", tr: "BRO-shu" },
+      ],
+    },
+    {
+      expect: "da",
+      note: { ru: "Почему́?", tr: "po-che-MU", en: "why?" },
+      prompt: [
+        { ru: "Почему́?", tr: "po-che-MU" },
+        { ru: "Он", tr: "on" },
+        { ru: "хоро́ший?", tr: "kho-RO-shiy" },
+      ],
+      reply: [
+        { ru: "Да,", tr: "da" },
+        { ru: "да.", tr: "da" },
+        { ru: "Потому́", tr: "po-to-MU" },
+        { ru: "что", tr: "shto" },
+        { ru: "он", tr: "on" },
+        { ru: "хоро́ший.", tr: "kho-RO-shiy" },
+      ],
+    },
+  ],
+  words: [
+    { ru: "МИШКА", tr: "MISH-ka", en: "a small bear, a teddy bear", paint: "#f0d2b4" },
+    { ru: "УРОНИЛИ", tr: "u-ro-NI-li", en: "anything was fallen", paint: "#e7c9c2" },
+    { ru: "ОТОРВАЛИ", tr: "o-tor-VA-li", en: "was torn", paint: "#d9d3b8" },
+    { ru: "ЛАПУ", tr: "LA-pu", en: "paw", paint: "#d4e0d2" },
+    { ru: "ПОЛ", tr: "pol", en: "the floor", paint: "#e4d4c4" },
+    { ru: "НА", tr: "na", en: "on", paint: "#d5d8e6" },
+    { ru: "ЕГО", tr: "ye-VO", en: "him", paint: "#ead9c2" },
+    { ru: "НЕ", tr: "nye", en: "not", paint: "#dccfc4" },
+    { ru: "БРОШУ", tr: "BRO-shu", en: "I leave", paint: "#e6d5dc" },
+    { ru: "ПОТОМУ", tr: "po-to-MU", en: "because, together with что", paint: "#d5e2dc" },
+    { ru: "ЧТО", tr: "shto", en: "because, together with потому", paint: "#e8dcc8" },
+    { ru: "ОН", tr: "on", en: "he", paint: "#d9cfc0" },
+    { ru: "ХОРОШИЙ", tr: "kho-RO-shiy", en: "nice", paint: "#e2d3c0" },
+  ],
+};
+
+export const catalog = [
+  {
+    id: "0",
+    n: "00",
+    title: "Мишка",
+    ready: true,
+    blurb:
+      "Four lines about a teddy bear. You read them, take them apart, answer да or нет, then find the words.",
+  },
+  {
+    id: "1",
+    n: "01",
+    title: "Урок 1",
+    ready: false,
+  },
+  {
+    id: "2",
+    n: "02",
+    title: "Урок 2",
+    ready: false,
+  },
+  {
+    id: "3",
+    n: "03",
+    title: "Урок 3",
+    ready: false,
+  },
+];
+
+export const steps = [
+  { id: "read", n: "1", label: "Read" },
+  { id: "words", n: "2", label: "Words" },
+  { id: "story", n: "3", label: "Yes or no" },
+  { id: "find", n: "4", label: "Find words" },
+];
