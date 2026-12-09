@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Библиотека звуков Алфабэтики</title>
+  <style>
+    :root {
+      --red: #e53935;
+      --blue: #1e63c6;
+      --green: #43a047;
+      --lime: #c6e86b;
+      --bg: #f7fbe9;
+      --text: #263238;
+      --muted: #78909c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Nunito, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 16px 20px 12px;
+      background: #fff;
+      border-bottom: 5px solid var(--lime);
+    }
+    h1 { margin: 0; font-size: 28px; color: var(--green); }
+    p.lead { margin: 6px 0 0; max-width: 720px; }
+    main { max-width: 980px; margin: 0 auto; padding: 16px 16px 48px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+    input, button { font: inherit; }
+    input[type="search"] {
+      flex: 1 1 220px;
+      border: 3px solid var(--lime);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .kind {
+      border: 2px solid var(--lime);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .kind.on { background: var(--green); color: #fff; border-color: var(--green); }
+    article {
+      display: grid;
+      grid-template-columns: 88px 1fr auto;
+      gap: 8px 14px;
+      align-items: center;
+      background: #fff;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      border: 3px solid transparent;
+    }
+    article.play { border-color: var(--lime); }
+    .id { font-weight: 800; color: var(--blue); }
+    .text { font-weight: 800; font-size: 20px; }
+    .text span { color: var(--red); }
+    .file, .note { color: var(--muted); font-size: 14px; }
+    button.play {
+      border: 0;
+      background: var(--green);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .gap { background: #fff8e1; }
+    h2 { color: var(--green); margin: 22px 0 8px; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Библиотека звуков</h1>
+    <p class="lead">Ключ слева — то, чем запись потом берут в курсе. Сама страница в сайт не входит. Подробности в файле ОПИСАНИЕ.md.</p>
+  </header>
+  <main>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Ключ, слово или файл">
+    </div>
+    <div class="bar" id="kinds"></div>
+    <div id="list"></div>
+    <h2>Этих записей нет</h2>
+    <div id="gaps"></div>
+  </main>
+  <script src="sounds.js"></script>
+  <script>
+    const lib = window.SOUND_LIBRARY;
+    const kindName = {
+      vowel: "Гласные",
+      chant: "Пропевка",
+      syllable: "Слоги урока",
+      cube: "Кубики",
+      word: "Слова",
+      letter: "Буквы",
+      lesson: "Урок",
+      poem: "Стихи",
+      fox: "Лиса",
+      maze: "Лабиринт",
+      spare: "Запас, урок не вызывает",
+    };
+    const order = Object.keys(kindName);
+    let kind = "all";
+    let current = null;
+    const audio = new Audio();
+    audio.addEventListener("ended", () => mark(""));
+    audio.addEventListener("pause", () => { if (audio.ended || audio.paused) mark(audio.src && !audio.paused ? current : ""); });
+
+    function mark(id) {
+      current = id;
+      for (const node of document.querySelectorAll("article[data-id]")) {
+        node.classList.toggle("play", node.dataset.id === id);
+        const btn = node.querySelector("button");
+        if (btn) btn.textContent = node.dataset.id === id ? "Стоп" : "Слушать";
+      }
+    }
+
+    function play(clip) {
+      if (current === clip.id) {
+        audio.pause();
+        mark("");
+        return;
+      }
+      audio.src = clip.file;
+      audio.play();
+      mark(clip.id);
+    }
+
+    function rows() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const rank = (name) => {
+        const i = order.indexOf(name);
+        return i < 0 ? 99 : i;
+      };
+      return [...lib.clips, ...lib.spares].filter((clip) => {
+        if (kind !== "all" && clip.kind !== kind) return false;
+        if (!q) return true;
+        return (clip.id + " " + clip.text + " " + clip.file + " " + (clip.note || "")).toLowerCase().includes(q);
+      }).sort((a, b) => rank(a.kind) - rank(b.kind) || a.id.localeCompare(b.id));
+    }
+
+    function draw() {
+      const list = document.getElementById("list");
+      const items = rows();
+      list.replaceChildren();
+      let last = "";
+      for (const clip of items) {
+        if (clip.kind !== last) {
+          last = clip.kind;
+          const h = document.createElement("h2");
+          h.textContent = kindName[clip.kind] || clip.kind;
+          list.append(h);
+        }
+        const article = document.createElement("article");
+        article.dataset.id = clip.id;
+        const twins = (clip.sameFileAs || []).length
+          ? " По байтам тот же звук: " + clip.sameFileAs.join(", ")
+          : "";
+        article.innerHTML = "";
+        const id = document.createElement("div");
+        id.className = "id";
+        id.textContent = clip.id;
+        const body = document.createElement("div");
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = clip.text;
+        const file = document.createElement("div");
+        file.className = "file";
+        file.textContent = clip.file;
+        const note = document.createElement("div");
+        note.className = "note";
+        note.textContent = (clip.note || "") + twins;
+        body.append(text, file, note);
+        const btn = document.createElement("button");
+        btn.className = "play";
+        btn.type = "button";
+        btn.textContent = "Слушать";
+        btn.addEventListener("click", () => play(clip));
+        article.append(id, body, btn);
+        list.append(article);
+      }
+      if (current) mark(current);
+    }
+
+    const kinds = document.getElementById("kinds");
+    for (const key of ["all", ...order]) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "kind" + (key === "all" ? " on" : "");
+      btn.textContent = key === "all" ? "Все" : kindName[key];
+      btn.addEventListener("click", () => {
+        kind = key;
+        for (const node of kinds.querySelectorAll("button")) node.classList.toggle("on", node === btn);
+        draw();
+      });
+      kinds.append(btn);
+    }
+    document.getElementById("q").addEventListener("input", draw);
+
+    const gaps = document.getElementById("gaps");
+    for (const gap of lib.gaps) {
+      const article = document.createElement("article");
+      article.className = "gap";
+      const id = document.createElement("div");
+      id.className = "id";
+      id.textContent = gap.id;
+      const body = document.createElement("div");
+      const text = document.createElement("div");
+      text.className = "text";
+      text.textContent = gap.text;
+      const note = document.createElement("div");
+      note.className = "note";
+      note.textContent = gap.why;
+      body.append(text, note);
+      article.append(id, body);
+      gaps.append(article);
+    }
+    draw();
+  </script>
+</body>
+</html>
