@@ -4,6 +4,7 @@ export default function Header() {
 
   const toggleSound = () => {
     Store.data.sound = !Store.data.sound;
+    if (!Store.data.sound && window.ClipAudio) window.ClipAudio.hush();
     Store.save();
   };
 

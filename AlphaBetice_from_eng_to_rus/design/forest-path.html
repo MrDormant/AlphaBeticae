@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Пример: тропа уроков — не встроена в сайт</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+  <style>
+    :root {
+      --red: #e53935;
+      --blue: #1e63c6;
+      --green: #43a047;
+      --lime: #c6e86b;
+      --lime-dark: #8bc34a;
+      --yellow: #fdd835;
+      --bg: #f7fbe9;
+      --text: #263238;
+      --muted: #78909c;
+      --shadow: 0 6px 18px rgba(60, 90, 20, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Nunito, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 12%, #fff59d 0 18px, transparent 19px),
+        radial-gradient(circle at 92% 8%, #fff 0 34px, transparent 36px),
+        radial-gradient(circle at 96% 6%, #fff 0 22px, transparent 24px),
+        linear-gradient(180deg, #e3f2fd 0 180px, #f7fbe9 180px);
+    }
+    .note {
+      max-width: 860px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .topbar {
+      max-width: 860px;
+      margin: 10px auto 0;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 5px solid var(--lime);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .logo { line-height: 1; }
+    .logo-ru { font-weight: 900; font-size: 26px; color: var(--green); letter-spacing: 1px; }
+    .logo-en { margin-top: 3px; font-weight: 800; font-size: 13px; color: var(--blue); letter-spacing: 3px; }
+    .logo-sub { margin-top: 3px; font-weight: 800; font-size: 10px; color: #558b2f; }
+    .stars-total {
+      font-weight: 900; color: #f9a825; font-size: 22px;
+      background: #fff8e1; padding: 6px 14px; border-radius: 999px;
+    }
+    .meadow {
+      position: relative;
+      max-width: 860px;
+      height: 1180px;
+      margin: 8px auto 40px;
+    }
+    .sun {
+      position: absolute; top: 18px; right: 54px;
+      width: 72px; height: 72px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffde7, var(--yellow) 55%, #f9a825);
+      box-shadow: 0 0 0 10px rgba(253, 216, 53, 0.35);
+    }
+    .cloud {
+      position: absolute; height: 28px; background: #fff; border-radius: 999px;
+      box-shadow: 18px -14px 0 8px #fff, 42px -6px 0 4px #fff;
+    }
+    .cloud.a { top: 36px; left: 210px; width: 74px; }
+    .cloud.b { top: 78px; left: 70px; width: 52px; opacity: 0.9; }
+    .tree { position: absolute; width: 108px; text-align: center; }
+    .tree .crown {
+      width: 96px; height: 96px; margin: 0 auto;
+      border-radius: 50% 50% 46% 54%;
+      background: radial-gradient(circle at 32% 30%, #e8f5c8, var(--lime) 28%, var(--lime-dark) 62%, var(--green));
+      border: 5px solid #2e7d32;
+      box-shadow: inset -10px -8px 0 rgba(46, 125, 50, 0.18), 0 8px 0 rgba(46, 125, 50, 0.12);
+    }
+    .tree .trunk {
+      width: 16px; height: 28px; margin: -8px auto 0;
+      background: #8d6e63; border-radius: 0 0 8px 8px; border: 3px solid #6d4c41;
+    }
+    .tree.t1 { top: 150px; left: 8px; }
+    .tree.t2 { top: 390px; right: 6px; transform: scale(0.82); }
+    .tree.t3 { top: 690px; left: 4px; transform: scale(0.9); }
+    .tree.t4 { top: 930px; right: 10px; transform: scale(0.74); }
+    .bloom, .shroom {
+      position: absolute; width: 22px; height: 22px; border-radius: 50% 50% 50% 0;
+      border: 3px solid #fff;
+    }
+    .bloom { background: var(--red); transform: rotate(-40deg); }
+    .bloom.y { background: var(--yellow); }
+    .bloom.b1 { top: 250px; left: 150px; }
+    .bloom.b2 { top: 470px; right: 150px; }
+    .bloom.b3 { top: 820px; left: 130px; }
+    .shroom { width: 26px; height: 16px; border-radius: 14px 14px 8px 8px; background: var(--red); transform: none; }
+    .shroom::after {
+      content: ""; position: absolute; left: 9px; top: 12px;
+      width: 8px; height: 12px; background: #fff8e1; border-radius: 0 0 4px 4px;
+    }
+    .shroom.s1 { top: 610px; right: 120px; }
+    .shroom.s2 { top: 1040px; left: 150px; background: var(--yellow); }
+    svg.trail {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+    }
+    .stop {
+      position: absolute; z-index: 2;
+      width: min(280px, 46%);
+      padding: 14px 16px 16px;
+      background: #fff;
+      border: 5px solid var(--lime);
+      border-radius: 24px;
+      box-shadow: 0 6px 0 rgba(139, 195, 74, 0.45), var(--shadow);
+    }
+    .stop.here {
+      border-color: var(--green);
+      box-shadow: 0 6px 0 #2e7d32, var(--shadow);
+      animation: hop 1.8s ease-in-out infinite;
+    }
+    .stop.lock { opacity: 0.55; filter: grayscale(0.55); box-shadow: var(--shadow); }
+    .kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .stop h2 { margin: 2px 0 8px; font-size: 22px; color: var(--green); }
+    .tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tile {
+      min-width: 36px; height: 36px; padding: 0 6px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #f1f8e9; font-weight: 900; font-size: 18px;
+    }
+    .v { color: var(--red); }
+    .c { color: var(--blue); }
+    .meta { margin-top: 8px; font-size: 15px; font-weight: 800; color: var(--muted); }
+    .stars { margin-top: 8px; color: #cfd8dc; font-size: 22px; letter-spacing: 2px; }
+    .stars b { color: #fbc02d; font-weight: 900; }
+    .pill {
+      display: inline-block; margin-bottom: 6px;
+      background: #e8f5e9; color: var(--green);
+      border-radius: 999px; padding: 2px 10px;
+      font-size: 13px; font-weight: 900;
+    }
+    .sign {
+      position: absolute; z-index: 2;
+      left: 50%; transform: translateX(-50%);
+      background: #fff; color: #e65100;
+      border: 3px solid #ffe082; border-radius: 999px;
+      padding: 6px 16px; font-weight: 900;
+      box-shadow: 0 4px 0 #ffe082;
+    }
+    .fox-wrap { position: absolute; z-index: 3; width: 128px; }
+    .fox-wrap svg { width: 128px; height: 118px; display: block; animation: bob 1.6s ease-in-out infinite; }
+    .bubble {
+      position: absolute; left: 78px; top: -6px;
+      width: max-content; max-width: 150px;
+      padding: 8px 12px;
+      background: #fff; border: 3px solid #ffb74d;
+      border-radius: 18px 18px 18px 6px;
+      color: #bf360c; font-weight: 800; font-size: 14px; line-height: 1.25;
+      box-shadow: var(--shadow);
+    }
+    .s1 { top: 86px; left: 28px; }
+    .s2 { top: 250px; right: 36px; }
+    .s3 { top: 500px; left: 24px; }
+    .s4 { top: 730px; right: 40px; }
+    .s5 { top: 980px; left: 36px; }
+    .sign.at { top: 214px; }
+    .fox-wrap.at { top: 168px; right: 250px; }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes hop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @media (max-width: 720px) {
+      .stop { width: min(240px, 62%); padding: 12px; }
+      .fox-wrap { width: 96px; }
+      .fox-wrap svg { width: 96px; height: 88px; }
+      .fox-wrap.at { right: 180px; }
+      .bubble { left: 64px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <p class="note">Пример главной. В сайт не подключён. Тропа уроков в лесу Лисы — те же салатовые карточки, Nunito и красные гласные, что на Алфабэтике.</p>
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-ru">АЛФАБЭТИКА</div>
+      <div class="logo-en">ALFABETICA</div>
+      <div class="logo-sub">EN → RU · STARTER</div>
+    </div>
+    <div class="stars-total">★ 3</div>
+  </header>
+  <main class="meadow">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="cloud a" aria-hidden="true"></div>
+    <div class="cloud b" aria-hidden="true"></div>
+    <div class="tree t1" aria-hidden="true"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="tree t2" aria-hidden="true"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="tree t3" aria-hidden="true"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="tree t4" aria-hidden="true"><div class="crown"></div><div class="trunk"></div></div>
+    <i class="bloom b1" aria-hidden="true"></i>
+    <i class="bloom y b2" aria-hidden="true"></i>
+    <i class="bloom b3" aria-hidden="true"></i>
+    <i class="shroom s1" aria-hidden="true"></i>
+    <i class="shroom s2" aria-hidden="true"></i>
+
+    <svg class="trail" viewBox="0 0 860 1180" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M250 150 C 340 210, 640 170, 640 330 C 640 470, 150 430, 190 590 C 230 750, 680 710, 620 880 C 560 1040, 160 1000, 230 1140"
+        fill="none" stroke="#8bc34a" stroke-width="46" stroke-linecap="round"/>
+      <path d="M250 150 C 340 210, 640 170, 640 330 C 640 470, 150 430, 190 590 C 230 750, 680 710, 620 880 C 560 1040, 160 1000, 230 1140"
+        fill="none" stroke="#c6e86b" stroke-width="32" stroke-linecap="round"/>
+      <path d="M250 150 C 340 210, 640 170, 640 330 C 640 470, 150 430, 190 590 C 230 750, 680 710, 620 880 C 560 1040, 160 1000, 230 1140"
+        fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/>
+    </svg>
+
+    <article class="stop done s1">
+      <div class="kicker">Урок 1 · пройден</div>
+      <h2>Гласные</h2>
+      <div class="tiles">
+        <span class="tile v">А</span><span class="tile v">О</span><span class="tile v">Э</span>
+        <span class="tile v">Ы</span><span class="tile v">И</span><span class="tile v">У</span>
+      </div>
+      <div class="stars"><b>★</b><b>★</b><b>★</b></div>
+      <div class="meta">Можно вернуться и пропеть ещё раз</div>
+    </article>
+
+    <div class="sign at">Буква Н · поляна</div>
+
+    <div class="fox-wrap at">
+      <div class="bubble">Н как N. Пойдём!</div>
+      <svg viewBox="0 0 128 118" aria-label="Лиса Лисичкина">
+        <ellipse cx="102" cy="78" rx="24" ry="14" fill="#ef6c00" transform="rotate(-28 102 78)"/>
+        <ellipse cx="116" cy="64" rx="11" ry="9" fill="#fff8e1"/>
+        <path d="M30 48 L40 10 L56 46 Z" fill="#ef6c00" stroke="#e65100" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M36 40 L40 18 L48 40 Z" fill="#ffccbc"/>
+        <path d="M72 46 L88 8 L100 48 Z" fill="#ef6c00" stroke="#e65100" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M78 40 L88 18 L94 40 Z" fill="#ffccbc"/>
+        <ellipse cx="64" cy="68" rx="40" ry="32" fill="#ff9800" stroke="#e65100" stroke-width="3"/>
+        <ellipse cx="42" cy="76" rx="9" ry="6" fill="#ffab91"/>
+        <ellipse cx="86" cy="76" rx="9" ry="6" fill="#ffab91"/>
+        <ellipse cx="64" cy="80" rx="18" ry="13" fill="#fff8e1"/>
+        <ellipse cx="48" cy="62" rx="8" ry="9" fill="#fff"/>
+        <ellipse cx="80" cy="62" rx="8" ry="9" fill="#fff"/>
+        <circle cx="50" cy="64" r="4" fill="#263238"/>
+        <circle cx="82" cy="64" r="4" fill="#263238"/>
+        <circle cx="51.5" cy="62.2" r="1.5" fill="#fff"/>
+        <circle cx="83.5" cy="62.2" r="1.5" fill="#fff"/>
+        <ellipse cx="64" cy="76" rx="4.5" ry="3.2" fill="#e53935"/>
+        <path d="M54 84 Q64 92 74 84" fill="none" stroke="#263238" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <article class="stop here s2">
+      <div class="pill">Ты здесь</div>
+      <div class="kicker">Урок 2</div>
+      <h2>Буква Н</h2>
+      <div class="tiles">
+        <span class="tile c">N</span><span class="tile c">Н</span>
+      </div>
+      <div class="meta">Лиса стоит на этом пне. Дальше — слоги.</div>
+    </article>
+
+    <article class="stop lock s3">
+      <div class="kicker">Урок 3 · закрыт</div>
+      <h2>Буква Т</h2>
+      <div class="tiles"><span class="tile c">T</span><span class="tile c">Т</span></div>
+      <div class="meta">🔒 Откроется после Н</div>
+    </article>
+
+    <article class="stop lock s4">
+      <div class="kicker">Чтение</div>
+      <h2>Короткий текст</h2>
+      <div class="meta">🔒 Камень дальше по тропе</div>
+    </article>
+
+    <article class="stop lock s5">
+      <div class="kicker">Финал</div>
+      <h2>Поляна Starter</h2>
+      <div class="stars">★★★</div>
+      <div class="meta">🔒 Сюда приходят, когда собраны звёзды пути</div>
+    </article>
+  </main>
+</body>
+</html>

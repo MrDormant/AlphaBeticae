@@ -73,7 +73,7 @@ function f1() {
         return _l.now() - $;
       };
     }
-    var V = [], El = [], U = 1, S = null, j = 3, tl = !1, Wl = !1, kl = !1, rl = !1, Tt = typeof setTimeout == "function" ? setTimeout : null, nt = typeof clearTimeout == "function" ? clearTimeout : null, wu = typeof setImmediate < "u" ? setImmediate : null;
+    var V = [], El = [], U = 1, S = null, j = 3, tl = !1, et = !1, Wl = !1, rl = !1, Tt = typeof setTimeout == "function" ? setTimeout : null, nt = typeof clearTimeout == "function" ? clearTimeout : null, wu = typeof setImmediate < "u" ? setImmediate : null;
     function pt(N) {
       for (var q = G(El); q !== null; ) {
         if (q.callback === null) r(El);
@@ -84,9 +84,9 @@ function f1() {
       }
     }
     function Gt(N) {
-      if (kl = !1, pt(N), !Wl)
+      if (Wl = !1, pt(N), !et)
         if (G(V) !== null)
-          Wl = !0, ft || (ft = !0, ct());
+          et = !0, ft || (ft = !0, ct());
         else {
           var q = G(El);
           q !== null && Hl(Gt, q.startTime - N);
@@ -103,7 +103,7 @@ function f1() {
         var q = !0;
         try {
           l: {
-            Wl = !1, kl && (kl = !1, nt(J), J = -1), tl = !0;
+            et = !1, Wl && (Wl = !1, nt(J), J = -1), tl = !0;
             var B = j;
             try {
               t: {
@@ -231,7 +231,7 @@ function f1() {
         startTime: B,
         expirationTime: il,
         sortIndex: -1
-      }, B > yl ? (N.sortIndex = B, Z(El, N), G(V) === null && N === G(El) && (kl ? (nt(J), J = -1) : kl = !0, Hl(Gt, B - yl))) : (N.sortIndex = il, Z(V, N), Wl || tl || (Wl = !0, ft || (ft = !0, ct()))), N;
+      }, B > yl ? (N.sortIndex = B, Z(El, N), G(V) === null && N === G(El) && (Wl ? (nt(J), J = -1) : Wl = !0, Hl(Gt, B - yl))) : (N.sortIndex = il, Z(V, N), et || tl || (et = !0, ft || (ft = !0, ct()))), N;
     }, O.unstable_shouldYield = Et, O.unstable_wrapCallback = function(N) {
       var q = j;
       return function() {
@@ -256,10 +256,10 @@ function i1() {
   if (tm) return p;
   tm = 1;
   var O = /* @__PURE__ */ Symbol.for("react.transitional.element"), Z = /* @__PURE__ */ Symbol.for("react.portal"), G = /* @__PURE__ */ Symbol.for("react.fragment"), r = /* @__PURE__ */ Symbol.for("react.strict_mode"), ll = /* @__PURE__ */ Symbol.for("react.profiler"), el = /* @__PURE__ */ Symbol.for("react.consumer"), _l = /* @__PURE__ */ Symbol.for("react.context"), $ = /* @__PURE__ */ Symbol.for("react.forward_ref"), V = /* @__PURE__ */ Symbol.for("react.suspense"), El = /* @__PURE__ */ Symbol.for("react.memo"), U = /* @__PURE__ */ Symbol.for("react.lazy"), S = /* @__PURE__ */ Symbol.for("react.activity"), j = /* @__PURE__ */ Symbol.for("react.view_transition"), tl = Symbol.iterator;
-  function Wl(s) {
+  function et(s) {
     return s === null || typeof s != "object" ? null : (s = tl && s[tl] || s["@@iterator"], typeof s == "function" ? s : null);
   }
-  var kl = {
+  var Wl = {
     isMounted: function() {
       return !1;
     },
@@ -271,7 +271,7 @@ function i1() {
     }
   }, rl = Object.assign, Tt = {};
   function nt(s, b, C) {
-    this.props = s, this.context = b, this.refs = Tt, this.updater = C || kl;
+    this.props = s, this.context = b, this.refs = Tt, this.updater = C || Wl;
   }
   nt.prototype.isReactComponent = {}, nt.prototype.setState = function(s, b) {
     if (typeof s != "object" && typeof s != "function" && s != null)
@@ -286,7 +286,7 @@ function i1() {
   }
   wu.prototype = nt.prototype;
   function pt(s, b, C) {
-    this.props = s, this.context = b, this.refs = Tt, this.updater = C || kl;
+    this.props = s, this.context = b, this.refs = Tt, this.updater = C || Wl;
   }
   var Gt = pt.prototype = new wu();
   Gt.constructor = pt, rl(Gt, nt.prototype), Gt.isPureReactComponent = !0;
@@ -392,7 +392,7 @@ function i1() {
           ul,
           P
         );
-    else if (x = Wl(s), typeof x == "function")
+    else if (x = et(s), typeof x == "function")
       for (s = x.call(s), x = 0; !(H = s.next()).done; )
         H = H.value, ul = D + Hl(H, x++), fl += q(
           H,
@@ -693,19 +693,19 @@ function o1() {
     typeof U == "string" && r.d.D(U);
   }, Ll.preinit = function(U, S) {
     if (typeof U == "string" && S && typeof S.as == "string") {
-      var j = S.as, tl = El(j, S.crossOrigin), Wl = typeof S.integrity == "string" ? S.integrity : void 0, kl = typeof S.fetchPriority == "string" ? S.fetchPriority : void 0;
+      var j = S.as, tl = El(j, S.crossOrigin), et = typeof S.integrity == "string" ? S.integrity : void 0, Wl = typeof S.fetchPriority == "string" ? S.fetchPriority : void 0;
       j === "style" ? r.d.S(
         U,
         typeof S.precedence == "string" ? S.precedence : void 0,
         {
           crossOrigin: tl,
-          integrity: Wl,
-          fetchPriority: kl
+          integrity: et,
+          fetchPriority: Wl
         }
       ) : j === "script" && r.d.X(U, {
         crossOrigin: tl,
-        integrity: Wl,
-        fetchPriority: kl,
+        integrity: et,
+        fetchPriority: Wl,
         nonce: typeof S.nonce == "string" ? S.nonce : void 0
       });
     }
@@ -912,22 +912,22 @@ function v1() {
       l = l.return;
     return t;
   }
-  function Wl(l) {
+  function et(l) {
     var t = [null, null], u = j(l);
-    return u === null || kl(
+    return u === null || Wl(
       t,
       l,
       u.child,
       { foundSelf: !1 }
     ), t;
   }
-  function kl(l, t, u, a) {
+  function Wl(l, t, u, a) {
     for (; u !== null; ) {
       if (u === t) a.foundSelf = !0;
       else if (u.tag === 5 || u.tag === 27 || u.tag === 6) {
         if (a.foundSelf) return l[1] = u, !0;
         l[0] = u;
-      } else if ((u.tag !== 22 || u.memoizedState === null) && kl(
+      } else if ((u.tag !== 22 || u.memoizedState === null) && Wl(
         l,
         t,
         u.child,
@@ -1462,9 +1462,9 @@ Error generating stack: ` + a.message + `
       x.p = u;
     }
   }
-  var uu = Math.random().toString(36).slice(2), pl = "__reactFiber$" + uu, Il = "__reactProps$" + uu, ba = "__reactContainer$" + uu, Go = "__reactEvents$" + uu, Em = "__reactListeners$" + uu, bm = "__reactHandles$" + uu, Xo = "__reactResources$" + uu, ye = "__reactMarker$" + uu, hn = "__reactLoad$" + uu;
+  var uu = Math.random().toString(36).slice(2), pl = "__reactFiber$" + uu, kl = "__reactProps$" + uu, ba = "__reactContainer$" + uu, Go = "__reactEvents$" + uu, Em = "__reactListeners$" + uu, bm = "__reactHandles$" + uu, Xo = "__reactResources$" + uu, ye = "__reactMarker$" + uu, hn = "__reactLoad$" + uu;
   function rn(l) {
-    delete l[pl], delete l[Il], delete l[Em], delete l[bm];
+    delete l[pl], delete l[kl], delete l[Em], delete l[bm];
   }
   function ku(l) {
     var t;
@@ -1842,7 +1842,7 @@ Error generating stack: ` + a.message + `
   function ls(l) {
     var t = za(l);
     if (t && (l = t.stateNode)) {
-      var u = l[Il] || null;
+      var u = l[kl] || null;
       l: switch (l = t.stateNode, t.type) {
         case "input":
           if (Wf(
@@ -1863,7 +1863,7 @@ Error generating stack: ` + a.message + `
             ), t = 0; t < u.length; t++) {
               var a = u[t];
               if (a !== l && a.form === l.form) {
-                var e = a[Il] || null;
+                var e = a[kl] || null;
                 if (!e) throw Error(r(90));
                 Wf(
                   a,
@@ -1904,7 +1904,7 @@ Error generating stack: ` + a.message + `
   function re(l, t) {
     var u = l.stateNode;
     if (u === null) return null;
-    var a = u[Il] || null;
+    var a = u[kl] || null;
     if (a === null) return null;
     u = a[t];
     l: switch (t) {
@@ -2486,7 +2486,7 @@ Error generating stack: ` + a.message + `
   function gy(l, t, u, a) {
     this.tag = l, this.key = u, this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null, this.index = 0, this.refCleanup = this.ref = null, this.pendingProps = t, this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null, this.mode = a, this.subtreeFlags = this.flags = 0, this.deletions = null, this.childLanes = this.lanes = 0, this.alternate = null;
   }
-  function Pl(l, t, u, a) {
+  function Il(l, t, u, a) {
     return new gy(l, t, u, a);
   }
   function Tc(l) {
@@ -2494,7 +2494,7 @@ Error generating stack: ` + a.message + `
   }
   function cu(l, t) {
     var u = l.alternate;
-    return u === null ? (u = Pl(
+    return u === null ? (u = Il(
       l.tag,
       t,
       l.key,
@@ -2521,21 +2521,21 @@ Error generating stack: ` + a.message + `
     else
       l: switch (a) {
         case Ct:
-          return l = Pl(31, u, t, e), l.elementType = Ct, l.lanes = n, l;
+          return l = Il(31, u, t, e), l.elementType = Ct, l.lanes = n, l;
         case bt:
           return ua(u.children, e, n, t);
         case ct:
           f = 8, e |= 24;
           break;
         case gu:
-          return l = Pl(12, u, t, e | 2), l.elementType = gu, l.lanes = n, l;
+          return l = Il(12, u, t, e | 2), l.elementType = gu, l.lanes = n, l;
         case q:
-          return l = Pl(13, u, t, e), l.elementType = q, l.lanes = n, l;
+          return l = Il(13, u, t, e), l.elementType = q, l.lanes = n, l;
         case B:
-          return l = Pl(19, u, t, e), l.elementType = B, l.lanes = n, l;
+          return l = Il(19, u, t, e), l.elementType = B, l.lanes = n, l;
         case lu:
         case s:
-          return l = e | 32, l = Pl(30, u, t, l), l.elementType = s, l.lanes = n, l.stateNode = {
+          return l = e | 32, l = Il(30, u, t, l), l.elementType = s, l.lanes = n, l.stateNode = {
             autoName: null,
             paired: null,
             clones: null,
@@ -2564,20 +2564,20 @@ Error generating stack: ` + a.message + `
             r(130, l === null ? "null" : typeof l, "")
           ), a = null;
       }
-    return t = Pl(f, u, t, e), t.elementType = l, t.type = a, t.lanes = n, t;
+    return t = Il(f, u, t, e), t.elementType = l, t.type = a, t.lanes = n, t;
   }
   function ua(l, t, u, a) {
-    return l = Pl(7, l, a, t), l.lanes = u, l;
+    return l = Il(7, l, a, t), l.lanes = u, l;
   }
   function Ec(l, t, u) {
-    return l = Pl(6, l, null, t), l.lanes = u, l;
+    return l = Il(6, l, null, t), l.lanes = u, l;
   }
   function js(l) {
-    var t = Pl(18, null, null, 0);
+    var t = Il(18, null, null, 0);
     return t.stateNode = l, t;
   }
   function bc(l, t, u) {
-    return t = Pl(
+    return t = Il(
       4,
       l.children !== null ? l.children : [],
       l.key,
@@ -2646,7 +2646,7 @@ Error generating stack: ` + a.message + `
   }
   function xs(l) {
     var t = l.stateNode, u = l.type, a = l.memoizedProps;
-    switch (t[pl] = l, t[Il] = a, u) {
+    switch (t[pl] = l, t[kl] = a, u) {
       case "dialog":
         F("cancel", t), F("close", t);
         break;
@@ -2726,8 +2726,8 @@ Error generating stack: ` + a.message + `
   }
   function Oc() {
     var l = Ou;
-    return l !== null && (ut === null ? ut = l : ut.push.apply(
-      ut,
+    return l !== null && (tt === null ? tt = l : tt.push.apply(
+      tt,
       l
     ), Ou = null), l;
   }
@@ -3409,7 +3409,7 @@ Error generating stack: ` + a.message + `
         return Ga = null, A;
       } catch (R) {
         if (R === pa || R === pn) throw R;
-        var k = Pl(29, R, null, d.mode);
+        var k = Il(29, R, null, d.mode);
         return k.lanes = T, k.return = d, k;
       }
     };
@@ -3867,7 +3867,7 @@ Error generating stack: ` + a.message + `
   }
   function f0(l) {
     var t = ta(l, 2);
-    t !== null && at(t, l, 2);
+    t !== null && ut(t, l, 2);
   }
   function wc(l) {
     var t = wl();
@@ -4277,7 +4277,7 @@ Error generating stack: ` + a.message + `
           var u = gt();
           l = Uu(u);
           var a = Ru(t, l, u);
-          a !== null && (at(a, t, u), Ce(a, t, u)), t = { cache: Mc() }, l.payload = t;
+          a !== null && (ut(a, t, u), Ce(a, t, u)), t = { cache: Mc() }, l.payload = t;
           return;
       }
       t = t.return;
@@ -4293,7 +4293,7 @@ Error generating stack: ` + a.message + `
       hasEagerState: !1,
       eagerState: null,
       next: null
-    }, kn(l) ? j0(t, u) : (u = Sc(l, t, u, a), u !== null && (at(u, l, a), Y0(u, t, a)));
+    }, kn(l) ? j0(t, u) : (u = Sc(l, t, u, a), u !== null && (ut(u, l, a), Y0(u, t, a)));
   }
   function H0(l, t, u) {
     var a = gt();
@@ -4320,7 +4320,7 @@ Error generating stack: ` + a.message + `
         } catch {
         }
       if (u = Sc(l, t, e, a), u !== null)
-        return at(u, l, a), Y0(u, t, a), !0;
+        return ut(u, l, a), Y0(u, t, a), !0;
     }
     return !1;
   }
@@ -4341,7 +4341,7 @@ Error generating stack: ` + a.message + `
         u,
         a,
         2
-      ), t !== null && at(t, l, 2);
+      ), t !== null && ut(t, l, 2);
   }
   function kn(l) {
     var t = l.alternate;
@@ -4639,17 +4639,17 @@ Error generating stack: ` + a.message + `
     enqueueSetState: function(l, t, u) {
       l = l._reactInternals;
       var a = gt(), e = Uu(a);
-      e.payload = t, u != null && (e.callback = u), t = Ru(l, e, a), t !== null && (at(t, l, a), Ce(t, l, a));
+      e.payload = t, u != null && (e.callback = u), t = Ru(l, e, a), t !== null && (ut(t, l, a), Ce(t, l, a));
     },
     enqueueReplaceState: function(l, t, u) {
       l = l._reactInternals;
       var a = gt(), e = Uu(a);
-      e.tag = 1, e.payload = t, u != null && (e.callback = u), t = Ru(l, e, a), t !== null && (at(t, l, a), Ce(t, l, a));
+      e.tag = 1, e.payload = t, u != null && (e.callback = u), t = Ru(l, e, a), t !== null && (ut(t, l, a), Ce(t, l, a));
     },
     enqueueForceUpdate: function(l, t) {
       l = l._reactInternals;
       var u = gt(), a = Uu(u);
-      a.tag = 2, t != null && (a.callback = t), t = Ru(l, a, u), t !== null && (at(t, l, u), Ce(t, l, u));
+      a.tag = 2, t != null && (a.callback = t), t = Ru(l, a, u), t !== null && (ut(t, l, u), Ce(t, l, u));
     }
   };
   function x0(l, t, u, a, e, n, f) {
@@ -4955,7 +4955,7 @@ Error generating stack: ` + a.message + `
       else if (Ul || na(l, t, u, !1), e = (u & l.childLanes) !== 0, Ul || e) {
         if (Cu.current === null) {
           if (a = hl, a !== null && (f = Bo(a, u), f !== 0 && f !== n.retryLane))
-            throw n.retryLane = f, ta(l, f), at(a, l, f), ei;
+            throw n.retryLane = f, ta(l, f), ut(a, l, f), ei;
           bf();
         }
         t = W0(
@@ -5166,7 +5166,7 @@ Error generating stack: ` + a.message + `
     ), t.return = l, l.child = t;
   }
   function tf(l, t) {
-    return l = Pl(22, l, null, t), l.lanes = 0, l;
+    return l = Il(22, l, null, t), l.lanes = 0, l;
   }
   function uf(l, t, u) {
     return va(t, l.child, null, u), l = oi(
@@ -5212,7 +5212,7 @@ Error generating stack: ` + a.message + `
         a,
         c
       ), e !== 0 && e !== f.retryLane))
-        throw f.retryLane = e, ta(l, e), at(a, l, e), ei;
+        throw f.retryLane = e, ta(l, e), ut(a, l, e), ei;
       return fo(n) || bf(), uf(
         l,
         t,
@@ -5874,7 +5874,7 @@ Error generating stack: ` + a.message + `
                     n = typeof a.is == "string" ? f.createElement(e, { is: a.is }) : f.createElement(e);
                 }
             }
-            n[pl] = t, n[Il] = a;
+            n[pl] = t, n[kl] = a;
             l: for (f = t.child; f !== null; ) {
               if (f.tag === 5 || f.tag === 6)
                 n.appendChild(f.stateNode);
@@ -6270,7 +6270,7 @@ Error generating stack: ` + a.message + `
   function gi(l, t, u) {
     try {
       var a = l.stateNode;
-      sh(a, l.type, u, t), a[Il] = t;
+      sh(a, l.type, u, t), a[kl] = t;
     } catch (e) {
       vl(l, l.return, e);
     }
@@ -6332,7 +6332,7 @@ Error generating stack: ` + a.message + `
     try {
       for (var a = l.type, e = t.attributes; e.length; )
         t.removeAttributeNode(e[0]);
-      Vl(t, a, u), t[pl] = l, t[Il] = u;
+      Vl(t, a, u), t[pl] = l, t[kl] = u;
     } catch (n) {
       vl(l, l.return, n);
     }
@@ -6346,9 +6346,9 @@ Error generating stack: ` + a.message + `
     var l = wt;
     return wt = null, l;
   }
-  var lt = 0;
+  var Pl = 0;
   function La(l, t, u, a, e) {
-    return lt = 0, yv(
+    return Pl = 0, yv(
       l.child,
       t,
       u,
@@ -6367,9 +6367,9 @@ Error generating stack: ` + a.message + `
           n || uo(f).view && (n = !0);
         cf = !0, md(
           f,
-          lt === 0 ? t : t + "_" + lt,
+          Pl === 0 ? t : t + "_" + Pl,
           u
-        ), lt++;
+        ), Pl++;
       } else (l.tag !== 22 || l.memoizedState === null) && (l.tag === 30 && e || yv(
         l.child,
         t,
@@ -6508,8 +6508,8 @@ Error generating stack: ` + a.message + `
     for (var c = !1; t !== null; ) {
       if (t.tag === 5) {
         var i = t.stateNode;
-        if (n !== null && lt < n.length) {
-          var m = n[lt], g = uo(i);
+        if (n !== null && Pl < n.length) {
+          var m = n[Pl], g = uo(i);
           (m.view || g.view) && (c = !0);
           var E;
           if (E = (l.flags & 4) === 0)
@@ -6523,13 +6523,13 @@ Error generating stack: ` + a.message + `
         } else l.flags |= 32;
         (l.flags & 4) !== 0 && md(
           i,
-          lt === 0 ? u : u + "_" + lt,
+          Pl === 0 ? u : u + "_" + Pl,
           e
         ), c && (l.flags & 4) !== 0 || (wt === null && (wt = []), wt.push(
           i,
-          lt === 0 ? a : a + "_" + lt,
+          Pl === 0 ? a : a + "_" + Pl,
           t.memoizedProps
-        )), lt++;
+        )), Pl++;
       } else (t.tag !== 22 || t.memoizedState === null) && (t.tag === 30 && f ? l.flags |= t.flags & 32 : Oi(
         l,
         t.child,
@@ -6549,7 +6549,7 @@ Error generating stack: ` + a.message + `
         var u = l.memoizedProps, a = l.stateNode, e = nu(u, a), n = fu(u.default, u.update), f;
         f = l.memoizedState, l.memoizedState = null, a = l;
         var c = l.child;
-        lt = 0, e = Oi(
+        Pl = 0, e = Oi(
           a,
           c,
           e,
@@ -6854,7 +6854,7 @@ Error generating stack: ` + a.message + `
     var t = l.alternate;
     t !== null && (l.alternate = null, bv(t)), l.child = null, l.deletions = null, l.sibling = null, l.tag === 5 && (t = l.stateNode, t !== null && rn(t)), l.stateNode = null, l.return = null, l.dependencies = null, l.memoizedProps = null, l.memoizedState = null, l.pendingProps = null, l.stateNode = null, l.updateQueue = null;
   }
-  var bl = null, tt = !1;
+  var bl = null, lt = !1;
   function jt(l, t, u) {
     for (u = u.child; u !== null; )
       zv(l, t, u), u = u.sibling;
@@ -6875,8 +6875,8 @@ Error generating stack: ` + a.message + `
         break;
       case 27:
         ol || Zl(u, t), Qe(u);
-        var a = bl, e = tt;
-        Qu(u.type) && (bl = u.stateNode, tt = !1), jt(
+        var a = bl, e = lt;
+        Qu(u.type) && (bl = u.stateNode, lt = !1), jt(
           l,
           t,
           u
@@ -6884,17 +6884,17 @@ Error generating stack: ` + a.message + `
           u.stateNode,
           u.type,
           u.memoizedProps
-        ), bl = a, tt = e;
+        ), bl = a, lt = e;
         break;
       case 5:
         ol || Zl(u, t), Qe(u);
       case 6:
-        if (u.tag === 6 && Qe(u), a = bl, e = tt, bl = null, jt(
+        if (u.tag === 6 && Qe(u), a = bl, e = lt, bl = null, jt(
           l,
           t,
           u
-        ), bl = a, tt = e, bl !== null)
-          if (tt)
+        ), bl = a, lt = e, bl !== null)
+          if (lt)
             try {
               (bl.nodeType === 9 ? bl.body : bl.nodeName === "HTML" ? bl.ownerDocument.body : bl).removeChild(u.stateNode), al = !0;
             } catch (n) {
@@ -6916,17 +6916,17 @@ Error generating stack: ` + a.message + `
             }
         break;
       case 18:
-        bl !== null && (tt ? (l = bl, vd(
+        bl !== null && (lt ? (l = bl, vd(
           l.nodeType === 9 ? l.body : l.nodeName === "HTML" ? l.ownerDocument.body : l,
           u.stateNode
         ), oe(l)) : vd(bl, u.stateNode));
         break;
       case 4:
-        a = bl, e = tt, bl = u.stateNode.containerInfo, tt = !0, jt(
+        a = bl, e = lt, bl = u.stateNode.containerInfo, lt = !0, jt(
           l,
           t,
           u
-        ), bl = a, tt = e;
+        ), bl = a, lt = e;
         break;
       case 0:
       case 11:
@@ -7035,22 +7035,22 @@ Error generating stack: ` + a.message + `
           switch (i.tag) {
             case 27:
               if (Qu(i.type)) {
-                bl = i.stateNode, tt = !1;
+                bl = i.stateNode, lt = !1;
                 break l;
               }
               break;
             case 5:
-              bl = i.stateNode, tt = !1;
+              bl = i.stateNode, lt = !1;
               break l;
             case 3:
             case 4:
-              bl = i.stateNode.containerInfo, tt = !0;
+              bl = i.stateNode.containerInfo, lt = !0;
               break l;
           }
           i = i.return;
         }
         if (bl === null) throw Error(r(160));
-        zv(f, c, n), bl = null, tt = !1, f = n.alternate, f !== null && (f.return = null), n.return = null;
+        zv(f, c, n), bl = null, lt = !1, f = n.alternate, f !== null && (f.return = null), n.return = null;
       }
     if (t.subtreeFlags & 13886)
       for (t = t.child; t !== null; )
@@ -7353,7 +7353,7 @@ Error generating stack: ` + a.message + `
           var n = l.memoizedProps, f = l.stateNode;
           t = nu(n, f), f = nu(u.memoizedProps, f);
           var c = fu(n.default, n.update);
-          c === "none" ? t = !1 : (n = u.memoizedState, u.memoizedState = null, u = l.child, lt = 0, t = Oi(
+          c === "none" ? t = !1 : (n = u.memoizedState, u.memoizedState = null, u = l.child, Pl = 0, t = Oi(
             l,
             u,
             t,
@@ -7361,7 +7361,7 @@ Error generating stack: ` + a.message + `
             c,
             n,
             !0
-          ), lt !== (n === null ? 0 : n.length) && (l.flags |= 32)), (l.flags & 4) !== 0 && t ? (Ia(
+          ), Pl !== (n === null ? 0 : n.length) && (l.flags |= 32)), (l.flags & 4) !== 0 && t ? (Ia(
             l,
             l.memoizedProps.onUpdate
           ), wt = e) : e !== null && (e.push.apply(e, wt), wt = e), Wt = (l.flags & 32) !== 0 ? !0 : a;
@@ -7963,7 +7963,7 @@ Error generating stack: ` + a.message + `
     cacheSignal: function() {
       return Gl(Ml).controller.signal;
     }
-  }, Zy = typeof WeakMap == "function" ? WeakMap : Map, cl = 0, hl = null, w = null, W = 0, sl = 0, ht = null, Bu = !1, wa = !1, Ci = !1, hu = 0, Nl = 0, xu = 0, ra = 0, hf = 0, rt = 0, Fa = 0, Ke = null, ut = null, Hi = !1, rf = 0, jv = 0, gf = 1 / 0, Sf = null, pu = null, zl = 0, Bt = null, ga = null, It = 0, ji = 0, Yi = null, Yv = null, $a = null, Wa = null, ka = null, Je = 0, Tf = null;
+  }, Zy = typeof WeakMap == "function" ? WeakMap : Map, cl = 0, hl = null, w = null, W = 0, sl = 0, ht = null, Bu = !1, wa = !1, Ci = !1, hu = 0, Nl = 0, xu = 0, ra = 0, hf = 0, rt = 0, Fa = 0, Ke = null, tt = null, Hi = !1, rf = 0, jv = 0, gf = 1 / 0, Sf = null, pu = null, zl = 0, Bt = null, ga = null, It = 0, ji = 0, Yi = null, Yv = null, $a = null, Wa = null, ka = null, Je = 0, Tf = null;
   function gt() {
     return (cl & 2) !== 0 && W !== 0 ? W & -W : D.T !== null ? Li() : xo();
   }
@@ -7983,7 +7983,7 @@ Error generating stack: ` + a.message + `
       )), Wa === null && (Wa = []), Wa.push(t.bind(null, a));
     }
   }
-  function at(l, t, u) {
+  function ut(l, t, u) {
     (l === hl && (sl === 2 || sl === 9) || l.cancelPendingCommit !== null) && (Pa(l, 0), Gu(
       l,
       W,
@@ -8028,8 +8028,8 @@ Error generating stack: ` + a.message + `
                   c.errorRecoveryDisabledLanes |= n, ra |= n, e = 4;
                   break l;
                 }
-                n = ut, ut = e, n !== null && (ut === null ? ut = n : ut.push.apply(
-                  ut,
+                n = tt, tt = e, n !== null && (tt === null ? tt = n : tt.push.apply(
+                  tt,
                   n
                 ));
               }
@@ -8059,7 +8059,7 @@ Error generating stack: ` + a.message + `
               );
               break l;
             case 2:
-              ut = null;
+              tt = null;
               break;
             case 3:
             case 5:
@@ -8079,7 +8079,7 @@ Error generating stack: ` + a.message + `
                 null,
                 a,
                 u,
-                ut,
+                tt,
                 Sf,
                 Hi,
                 t,
@@ -8099,7 +8099,7 @@ Error generating stack: ` + a.message + `
           xv(
             a,
             u,
-            ut,
+            tt,
             Sf,
             Hi,
             t,
@@ -8225,7 +8225,7 @@ Error generating stack: ` + a.message + `
   }
   function Pa(l, t) {
     var u = l.timeoutHandle;
-    return u !== -1 && (l.timeoutHandle = -1, mh(u)), u = l.cancelPendingCommit, u !== null && (l.cancelPendingCommit = null, u()), It = 0, qi(), hl = l, w = u = cu(l.current, null), W = t, sl = 0, ht = null, Bu = !1, wa = de(l, t), Ci = !1, Fa = rt = hf = ra = xu = Nl = 0, ut = Ke = null, Hi = !1, hu = Ho(l, t), Mn(), u;
+    return u !== -1 && (l.timeoutHandle = -1, mh(u)), u = l.cancelPendingCommit, u !== null && (l.cancelPendingCommit = null, u()), It = 0, qi(), hl = l, w = u = cu(l.current, null), W = t, sl = 0, ht = null, Bu = !1, wa = de(l, t), Ci = !1, Fa = rt = hf = ra = xu = Nl = 0, tt = Ke = null, Hi = !1, hu = Ho(l, t), Mn(), u;
   }
   function pv(l, t) {
     X = null, D.H = In, t === pa || t === pn ? (t = Ks(), sl = 3) : t === Rc ? (t = Ks(), sl = 4) : sl = t === ei ? 8 : t !== null && typeof t == "object" && typeof t.then == "function" ? 6 : 1, ht = t, w === null && (Nl = 1, Pn(
@@ -8871,9 +8871,9 @@ Error generating stack: ` + a.message + `
   function uh(l, t, u, a, e) {
     if (t === "submit" && u && u.stateNode === e) {
       var n = Pv(
-        (e[Il] || null).action
+        (e[kl] || null).action
       ), f = a.submitter;
-      f && (t = (t = f[Il] || null) ? Pv(t.formAction) : f.getAttribute("formAction"), t !== null && (n = t, f = null));
+      f && (t = (t = f[kl] || null) ? Pv(t.formAction) : f.getAttribute("formAction"), t !== null && (n = t, f = null));
       var c = new _n(
         "action",
         "action",
@@ -9643,7 +9643,7 @@ Error generating stack: ` + a.message + `
       default:
         if (!Vo.hasOwnProperty(u))
           l: {
-            if (u[0] === "o" && u[1] === "n" && (e = u.endsWith("Capture"), n = u.slice(2, e ? u.length - 7 : void 0), t = l[Il] || null, t = t != null ? t[u] : null, typeof t == "function" && l.removeEventListener(n, t, e), typeof a == "function")) {
+            if (u[0] === "o" && u[1] === "n" && (e = u.endsWith("Capture"), n = u.slice(2, e ? u.length - 7 : void 0), t = l[kl] || null, t = t != null ? t[u] : null, typeof t == "function" && l.removeEventListener(n, t, e), typeof a == "function")) {
               typeof t != "function" && t !== null && (u in l ? l[u] = null : l.hasAttribute(u) && l.removeAttribute(u)), l.addEventListener(n, a, e);
               break l;
             }
@@ -10132,7 +10132,7 @@ Error generating stack: ` + a.message + `
   function id(l, t, u, a) {
     return u = We(
       u
-    ).createElement(l), u[pl] = a, u[Il] = t, Vl(u, l, t), jl(u), u;
+    ).createElement(l), u[pl] = a, u[kl] = t, Vl(u, l, t), jl(u), u;
   }
   function Pi(l, t) {
     return l === "textarea" || l === "noscript" || typeof t.children == "string" || typeof t.children == "number" || typeof t.children == "bigint" || typeof t.dangerouslySetInnerHTML == "object" && t.dangerouslySetInnerHTML !== null && t.dangerouslySetInnerHTML.__html != null;
@@ -10612,7 +10612,7 @@ Error generating stack: ` + a.message + `
       }
       t = this._fragmentFiber;
       var e = a = u.compareDocumentPosition(l);
-      return u === l ? e = Node.DOCUMENT_POSITION_CONTAINS : a & Node.DOCUMENT_POSITION_CONTAINED_BY && (u = Wl(t)[1], u === null ? e = Node.DOCUMENT_POSITION_PRECEDING : (l = rl(u).compareDocumentPosition(
+      return u === l ? e = Node.DOCUMENT_POSITION_CONTAINS : a & Node.DOCUMENT_POSITION_CONTAINED_BY && (u = et(t)[1], u === null ? e = Node.DOCUMENT_POSITION_PRECEDING : (l = rl(u).compareDocumentPosition(
         l
       ), e = l === 0 || l & Node.DOCUMENT_POSITION_FOLLOWING ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING)), e |= Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC;
     }
@@ -10703,7 +10703,7 @@ Error generating stack: ` + a.message + `
     );
     var u = l !== !1;
     if (t.length === 0) {
-      var a = Wl(
+      var a = et(
         this._fragmentFiber
       );
       if (a = u ? a[1] || a[0] || j(this._fragmentFiber) : a[0] || a[1], a === null) return;
@@ -11423,7 +11423,7 @@ Error generating stack: ` + a.message + `
       g,
       E,
       c
-    ), t = 1, n === !0 && (t |= 24), n = Pl(3, null, null, t), l.current = n, n.stateNode = l, t = Mc(), t.refCount++, l.pooledCache = t, t.refCount++, n.memoizedState = {
+    ), t = 1, n === !0 && (t |= 24), n = Il(3, null, null, t), l.current = n, n.stateNode = l, t = Mc(), t.refCount++, l.pooledCache = t, t.refCount++, n.memoizedState = {
       element: a,
       isDehydrated: u,
       cache: t
@@ -11433,7 +11433,7 @@ Error generating stack: ` + a.message + `
     return l ? (l = ja, l) : ja;
   }
   function Xd(l, t, u, a, e, n) {
-    e = Gd(e), a.context === null ? a.context = e : a.pendingContext = e, a = Uu(t), a.payload = { element: u }, n = n === void 0 ? null : n, n !== null && (a.callback = n), u = Ru(l, a, t), u !== null && (at(u, l, t), Ce(u, l, t));
+    e = Gd(e), a.context === null ? a.context = e : a.pendingContext = e, a = Uu(t), a.payload = { element: u }, n = n === void 0 ? null : n, n !== null && (a.callback = n), u = Ru(l, a, t), u !== null && (ut(u, l, t), Ce(u, l, t));
   }
   function Qd(l, t) {
     if (l = l.memoizedState, l !== null && l.dehydrated !== null) {
@@ -11447,7 +11447,7 @@ Error generating stack: ` + a.message + `
   function Zd(l) {
     if (l.tag === 13 || l.tag === 31) {
       var t = ta(l, 67108864);
-      t !== null && at(t, l, 67108864), yo(l, 67108864);
+      t !== null && ut(t, l, 67108864), yo(l, 67108864);
     }
   }
   function Vd(l) {
@@ -11455,7 +11455,7 @@ Error generating stack: ` + a.message + `
       var t = gt();
       t = wf(t);
       var u = ta(l, t);
-      u !== null && at(u, l, t), yo(l, t);
+      u !== null && ut(u, l, t), yo(l, t);
     }
   }
   var ie = !0;
@@ -11518,7 +11518,7 @@ Error generating stack: ` + a.message + `
                 break;
               case 31:
               case 13:
-                c = ta(n, 2), c !== null && at(c, n, 2), Ef(), yo(n, 2);
+                c = ta(n, 2), c !== null && ut(c, n, 2), Ef(), yo(n, 2);
             }
           if (n = ro(a), n === null && $i(
             l,
@@ -11849,13 +11849,13 @@ Error generating stack: ` + a.message + `
       Jd(u), u.blockedOn === null && Ku.shift();
     if (u = (l.ownerDocument || l).$$reactFormReplay, u != null)
       for (a = 0; a < u.length; a += 3) {
-        var e = u[a], n = u[a + 1], f = e[Il] || null;
+        var e = u[a], n = u[a + 1], f = e[kl] || null;
         if (typeof n == "function")
           f || Fd(u);
         else if (f) {
           var c = null;
           if (n && n.hasAttribute("formAction")) {
-            if (e = n, f = n[Il] || null)
+            if (e = n, f = n[kl] || null)
               c = f.formAction;
             else if (go(e) !== null) continue;
           } else c = f.action;
@@ -12004,10 +12004,10 @@ function d1() {
   }
   return O(), bo.exports = v1(), bo.exports;
 }
-var m1 = d1(), et = Ao();
+var m1 = d1(), at = Ao();
 function y1() {
   const O = Store.data.sound !== !1, Z = Auth.user, G = () => {
-    Store.data.sound = !Store.data.sound, Store.save();
+    Store.data.sound = !Store.data.sound, !Store.data.sound && window.ClipAudio && window.ClipAudio.hush(), Store.save();
   }, r = (el) => {
     Store.data.unlockAll = el.target.checked, Store.save(), Alfa.route();
   }, ll = () => {
@@ -12094,15 +12094,14 @@ function cm({ text: O }) {
   return /* @__PURE__ */ z.jsx("span", { className: "colorized", children: [...String(O)].map((Z, G) => /[A-Za-zА-Яа-яЁё]/.test(Z) ? /* @__PURE__ */ z.jsx("span", { className: h1.has(Z) ? "v" : "c", children: Z }, G) : Z) });
 }
 function r1() {
-  const O = et.useRef(null), Z = et.useRef(null), G = et.useRef(null), r = et.useRef(null), ll = et.useRef(-1);
-  et.useEffect(() => {
+  const O = at.useRef(null), Z = at.useRef(null), G = at.useRef(null), r = at.useRef(null), ll = at.useRef(-1);
+  at.useEffect(() => {
     const V = Z.current;
     V && (V.muted = !0, V.defaultMuted = !0, V.loop = !0, V.playsInline = !0, V.play().catch(() => {
     }));
   }, []);
   const el = "Tap 🔊", _l = [
     { text: "Молодец!", audio: "assets/audio/fox/good.m4a" },
-    { text: "What is right, what is wrong?", audio: "assets/audio/fox/idle.m4a" },
     { text: "Ох, ошибка!", audio: "assets/audio/fox/wrong.m4a" }
   ], $ = () => {
     const V = G.current, El = O.current;
@@ -12119,12 +12118,7 @@ function r1() {
     const tl = () => {
       V.textContent = el, V.classList.add("hint");
     };
-    U.onended = tl, U.onerror = tl, U.pause();
-    try {
-      U.currentTime = 0;
-    } catch {
-    }
-    typeof Store > "u" || Store.data.sound ? (U.src = j.audio, U.play().catch(tl)) : setTimeout(tl, 2200);
+    window.__alfaHero = U, window.ClipAudio && window.ClipAudio.hush(), U.onended = tl, U.onerror = tl, typeof Store > "u" || Store.data.sound ? (U.src = j.audio, U.play().catch(tl)) : setTimeout(tl, 2200);
   };
   return /* @__PURE__ */ z.jsxs(
     "div",
@@ -12152,8 +12146,8 @@ function r1() {
   );
 }
 function g1() {
-  const O = et.useRef(null), Z = Store.data.name || Auth.user && Auth.user.login, G = BOOK.lessons.filter(($) => Store.data.done["l" + $.id]).flatMap(($) => $.letters.flatMap((V) => [V.en, V.ru])), r = Alfa.course, ll = r.findIndex(($) => !Store.data.done[$.id]), el = ll >= 0 ? r[ll] : null;
-  et.useEffect(() => {
+  const O = at.useRef(null), Z = Store.data.name || Auth.user && Auth.user.login, G = BOOK.lessons.filter(($) => Store.data.done["l" + $.id]).flatMap(($) => $.letters.flatMap((V) => [V.en, V.ru])), r = Alfa.course, ll = r.findIndex(($) => !Store.data.done[$.id]), el = ll >= 0 ? r[ll] : null;
+  at.useEffect(() => {
     O.current && O.current.replaceChildren(Alfa.teaser());
   }, []);
   const _l = () => {
@@ -12222,8 +12216,8 @@ function g1() {
   ] });
 }
 function S1({ hash: O }) {
-  const Z = et.useRef(null);
-  return et.useEffect(() => {
+  const Z = at.useRef(null);
+  return at.useEffect(() => {
     Alfa.attach(Z.current);
     try {
       Alfa.route();
@@ -12234,8 +12228,8 @@ function S1({ hash: O }) {
   }, [O]), /* @__PURE__ */ z.jsx("div", { id: "legacy-stage", ref: Z });
 }
 function T1() {
-  const [O, Z] = et.useState(() => location.hash || "#/"), [G, r] = et.useState(0);
-  return et.useEffect(() => {
+  const [O, Z] = at.useState(() => location.hash || "#/"), [G, r] = at.useState(0);
+  return at.useEffect(() => {
     const ll = () => Z(location.hash || "#/"), el = () => r((_l) => _l + 1);
     return window.addEventListener("hashchange", ll), window.addEventListener("alfa-progress", el), () => {
       window.removeEventListener("hashchange", ll), window.removeEventListener("alfa-progress", el);
@@ -12244,7 +12238,7 @@ function T1() {
 }
 function E1() {
   const [O, Z] = T1(), G = O.replace(/^#\/?/, "").split("/")[0], r = !G;
-  return et.useEffect(() => {
+  return at.useEffect(() => {
     window.Mascots && Mascots.updateVisibility(G), window.Fox && Fox.updateVisibility(G), window.Alfa && Alfa.header();
   }, [G, Z]), /* @__PURE__ */ z.jsxs(z.Fragment, { children: [
     /* @__PURE__ */ z.jsx(y1, { snap: Z }),

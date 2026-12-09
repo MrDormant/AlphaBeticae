@@ -1,5 +1,8 @@
 const PoemPlayer = {
   audio: null,
+  pause() {
+    if (this.audio) this.audio.pause();
+  },
   stop() {
     const audio = this.audio;
     this.audio = null;
@@ -61,6 +64,11 @@ Ex.poem = (poem, ctx, opts = {}) => {
   };
 
   const start = () => {
+    if (typeof Store !== 'undefined' && Store.data && Store.data.sound === false) {
+      playBtn.classList.remove('hide');
+      return;
+    }
+    if (typeof ClipAudio !== 'undefined' && ClipAudio.quietOthers) ClipAudio.quietOthers();
     playBtn.classList.add('hide');
     video.play().catch(() => {});
     audio.play().catch(() => playBtn.classList.remove('hide'));
@@ -90,7 +98,11 @@ Ex.poem = (poem, ctx, opts = {}) => {
   audio.addEventListener('play', () => playBtn.classList.add('hide'));
 
   const screen = h('div', { class: 'poem-screen' }, video, heading, caption, playBtn);
-  requestAnimationFrame(start);
+  if (typeof Store !== 'undefined' && Store.data && Store.data.sound === false) {
+    playBtn.classList.remove('hide');
+  } else {
+    requestAnimationFrame(start);
+  }
   return screen;
 };
 

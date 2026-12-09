@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -8,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .cohort import cohort_loop
 from .config import FRONTEND_DIR, JWT_SECRET
 from .database import engine, init_db
 from .routers import auth, progress
@@ -21,7 +23,9 @@ async def lifespan(_: FastAPI):
     if JWT_SECRET == "dev-secret-change-me":
         log.warning("JWT_SECRET не задан, используется небезопасный ключ для разработки")
     init_db()
+    task = asyncio.create_task(cohort_loop())
     yield
+    task.cancel()
 
 
 app = FastAPI(

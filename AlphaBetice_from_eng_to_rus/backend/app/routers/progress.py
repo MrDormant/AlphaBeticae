@@ -3,10 +3,11 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from ..cohort import list_snapshots, maybe_snapshot, remember_profile
 from ..config import MAX_PROGRESS_BYTES
 from ..database import get_db
 from ..models import Progress, User
-from ..schemas import ProgressIn, ProgressOut, StatsOut
+from ..schemas import AnalyticsOut, ProgressIn, ProgressOut, SnapshotOut, StatsOut
 from ..security import current_user
 from ..stats import summarize
 
@@ -28,8 +29,10 @@ def save_progress(body: ProgressIn, user: User = Depends(current_user), db: Sess
         user.progress = Progress(data=body.data)
     else:
         user.progress.data = body.data
+    remember_profile(db, user.id, body.data)
     db.commit()
     db.refresh(user.progress)
+    maybe_snapshot(db)
     return ProgressOut(data=user.progress.data, updated_at=user.progress.updated_at)
 
 
@@ -37,3 +40,12 @@ def save_progress(body: ProgressIn, user: User = Depends(current_user), db: Sess
 def get_stats(user: User = Depends(current_user)):
     data = user.progress.data if user.progress else {}
     return StatsOut(**summarize(data or {}))
+
+
+@router.get("/analytics", response_model=AnalyticsOut)
+def analytics(db: Session = Depends(get_db)):
+    rows = list_snapshots(db)
+    return AnalyticsOut(
+        every_hours=5,
+        snapshots=[SnapshotOut.model_validate(row, from_attributes=True) for row in rows],
+    )

@@ -139,7 +139,6 @@ function foxVideo() {
 function heroLisaCard() {
   const lines = [
     { text: 'Молодец!', audio: 'assets/audio/fox/good.m4a' },
-    { text: 'What is right, what is wrong?', audio: 'assets/audio/fox/idle.m4a' },
     { text: 'Ох, ошибка!', audio: 'assets/audio/fox/wrong.m4a' },
   ];
   const bubble = h('div', { class: 'hero-lisa-bubble', role: 'status' });
@@ -187,10 +186,10 @@ function heroLisaCard() {
     const line = lines[i];
     bubble.textContent = line.text;
     bubble.classList.remove('hint');
+    window.__alfaHero = voice;
+    if (typeof ClipAudio !== 'undefined' && ClipAudio.hush) ClipAudio.hush();
     voice.onended = showPrompt;
     voice.onerror = showPrompt;
-    voice.pause();
-    try { voice.currentTime = 0; } catch (e) { /* ignore */ }
     if (typeof Store === 'undefined' || Store.data.sound) {
       voice.src = line.audio;
       voice.play().catch(showPrompt);
@@ -354,7 +353,7 @@ function renderProfile() {
       stat('📚', `${passed.length} / ${COURSE.length}`, L('уроков пройдено', 'lessons completed')),
       stat('🔤', learned.length, L('букв в команде', 'letters in team')),
       stat('🎲', Store.data.cubeScore || 0, L('ответов в кубиках', 'cube answers'))),
-    cabinetBlock(summarizeLearning(Store.data)),
+    profileTabs(summarizeLearning(Store.data)),
     h('div', { class: 'total-progress' },
       h('div', { class: 'tp-label' }, L(`Пройдено ${percent}% Алфабэтики`, `${percent}% of Starter completed`)),
       h('div', { class: 'progress-bar big' }, h('div', { class: 'progress-fill', style: { width: percent + '%' } }))),
@@ -555,6 +554,94 @@ function summarizeLearning(data) {
     speedLabel: speedLabel(answerMs),
     sessions: sessions.length,
   };
+}
+
+function formatWhen(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(IS_EN_RU ? 'en-US' : 'ru-RU', {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+function formatAvgMs(ms) {
+  if (ms == null) return '—';
+  const sec = ms / 1000;
+  return sec < 10 ? `${sec.toFixed(1)} s` : `${Math.round(sec)} s`;
+}
+
+function formatPct(value) {
+  if (value == null) return '—';
+  return `${Math.round(value * 100)}%`;
+}
+
+function formatNum(value, digits) {
+  if (value == null) return '—';
+  return Number(value).toFixed(digits);
+}
+
+function cohortTable(payload) {
+  const rows = (payload && payload.snapshots) || [];
+  if (!rows.length) {
+    return h('p', { class: 'cabinet-lead' }, L(
+      'Среза ещё нет. Первая строка появится, когда кто-нибудь сохранит прогресс в аккаунте. Дальше таблица пополняется каждые 5 часов.',
+      'No class snapshot yet. The first row appears after someone saves progress in an account. After that, a new row is added every 5 hours.',
+    ));
+  }
+  const ru = ['Когда', 'Учеников', 'Реакция', 'Скорость ответа', 'Точность', 'Мотивация', 'Уроки', 'Звёзды', 'Кубики'];
+  const en = ['When', 'Students', 'Reaction', 'Answer speed', 'Accuracy', 'Motivation', 'Lessons', 'Stars', 'Cubes'];
+  return h('div', { class: 'cohort-wrap' },
+    h('table', { class: 'cohort' },
+      h('thead', null, h('tr', null, ru.map((label, i) => h('th', null, L(label, en[i]))))),
+      h('tbody', null, rows.map((row) => h('tr', null,
+        h('td', null, formatWhen(row.taken_at)),
+        h('td', null, String(row.users)),
+        h('td', null, formatAvgMs(row.avg_reaction_ms)),
+        h('td', null, formatAvgMs(row.avg_answer_ms)),
+        h('td', null, formatPct(row.avg_accuracy)),
+        h('td', null, formatNum(row.avg_motivation, 0)),
+        h('td', null, formatNum(row.avg_lessons_done, 1)),
+        h('td', null, formatNum(row.avg_stars, 1)),
+        h('td', null, formatNum(row.avg_cube_score, 0)))))));
+}
+
+function profileTabs(info) {
+  const personal = h('div', { class: 'profile-pane' }, cabinetBlock(info));
+  const crowd = h('div', { class: 'profile-pane' });
+  crowd.hidden = true;
+  let loaded = false;
+  const mineBtn = h('button', { type: 'button', class: 'active' }, L('Как ты учишься', 'How you learn'));
+  const crowdBtn = h('button', { type: 'button' }, 'Общая аналитика учебы');
+  const show = (crowdOn) => {
+    personal.hidden = crowdOn;
+    crowd.hidden = !crowdOn;
+    mineBtn.classList.toggle('active', !crowdOn);
+    crowdBtn.classList.toggle('active', crowdOn);
+    if (!crowdOn || loaded) return;
+    loaded = true;
+    crowd.replaceChildren(h('p', { class: 'cabinet-lead' }, L('Считаю общий срез…', 'Loading the class snapshot…')));
+    Api.request('GET', '/api/analytics').then((payload) => {
+      crowd.replaceChildren(
+        h('p', { class: 'cabinet-lead' }, L(
+          'Средние значения всех учеников с аккаунтом. Новая строка добавляется раз в 5 часов.',
+          'Averages of every student with an account. A new row is added every 5 hours.',
+        )),
+        cohortTable(payload),
+      );
+    }).catch(() => {
+      loaded = false;
+      crowd.replaceChildren(h('p', { class: 'cabinet-lead' }, L(
+        'Общая таблица откроется, когда запущен сервер Алфабэтики.',
+        'The class table opens when the Alfabetica server is running.',
+      )));
+    });
+  };
+  mineBtn.onclick = () => show(false);
+  crowdBtn.onclick = () => show(true);
+  return h('div', { class: 'profile-tabs' },
+    h('div', { class: 'auth-tabs profile-switch' }, mineBtn, crowdBtn),
+    personal,
+    crowd);
 }
 
 function cabinetBlock(info) {
@@ -1094,6 +1181,7 @@ window.Alfa.booted = (async () => {
     if (sound) {
       sound.addEventListener('click', () => {
         Store.data.sound = !Store.data.sound;
+        if (!Store.data.sound && typeof ClipAudio !== 'undefined' && ClipAudio.hush) ClipAudio.hush();
         Store.save();
         header();
       });

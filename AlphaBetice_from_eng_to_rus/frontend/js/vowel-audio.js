@@ -8,10 +8,21 @@ const ClipAudio = {
     this.current.pause();
     this.current = null;
   },
-  hush() {
+  quietOthers() {
     this.stop();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
+    if (typeof PoemPlayer !== 'undefined' && PoemPlayer.pause) PoemPlayer.pause();
+    if (typeof FoxMaze !== 'undefined' && FoxMaze.stopSong) FoxMaze.stopSong();
+    const hero = window.__alfaHero;
+    if (hero) {
+      hero.onended = null;
+      hero.pause();
+      try { hero.currentTime = 0; } catch (e) { /* ignore */ }
+    }
+  },
+  hush() {
+    this.quietOthers();
     if (typeof VowelAudio !== 'undefined' && VowelAudio.stop) VowelAudio.stop();
   },
   play(src) {
@@ -161,9 +172,8 @@ const VowelAudio = {
     return this._ready().then((ok) => {
       if (!ok) return;
       const a = this._el();
+      if (typeof ClipAudio !== 'undefined' && ClipAudio.quietOthers) ClipAudio.quietOthers();
       this.stop();
-      if (typeof ClipAudio !== 'undefined') ClipAudio.stop();
-      if (typeof Fox !== 'undefined' && Fox.stopVoice) Fox.stopVoice();
       a.currentTime = start;
       let done = false;
       const finish = () => {
@@ -187,6 +197,7 @@ const VowelAudio = {
     return this._ready().then((ok) => {
       if (!ok) return;
       const a = this._el();
+      if (typeof ClipAudio !== 'undefined' && ClipAudio.quietOthers) ClipAudio.quietOthers();
       this.stop();
       const step = this.duration / this.order.length;
       for (let i = 0; i < this.order.length; i++) {
@@ -204,3 +215,6 @@ const VowelAudio = {
     });
   },
 };
+
+window.ClipAudio = ClipAudio;
+window.VowelAudio = VowelAudio;
