@@ -191,9 +191,21 @@ const Store = {
     }
   },
   // Сервер — главный источник, но звёзды, заработанные без связи, не теряются.
+  clampDone(done) {
+    const out = {};
+    for (const [id, stars] of Object.entries(done || {})) {
+      if (!/^l[1-5]$/.test(id)) continue;
+      const n = Math.round(Number(stars));
+      if (!Number.isFinite(n) || n <= 0) continue;
+      out[id] = Math.min(3, n);
+    }
+    return out;
+  },
   applyServer(serverData) {
     const local = this.data;
     const server = { ...this.defaults(), ...(serverData || {}) };
+    local.done = this.clampDone(local.done);
+    server.done = this.clampDone(server.done);
     const done = { ...server.done };
     const dates = { ...server.dates };
     let localAhead = false;
@@ -233,6 +245,9 @@ const Store = {
     this.save();
   },
   save() {
+    this.data.done = this.clampDone(this.data.done);
+    const cubes = Math.round(Number(this.data.cubeScore) || 0);
+    this.data.cubeScore = Math.max(0, Math.min(2000, Number.isFinite(cubes) ? cubes : 0));
     localStorage.setItem(this.key, JSON.stringify(this.data));
     if (this.user) this.sync();
     window.dispatchEvent(new Event('alfa-progress'));
@@ -240,7 +255,13 @@ const Store = {
   sync() {
     clearTimeout(this.syncTimer);
     this.syncTimer = setTimeout(() => {
-      Api.request('PUT', '/api/progress', { data: this.data }).catch((err) => {
+      Api.request('PUT', '/api/progress', { data: this.data }).then((saved) => {
+        if (!saved || !saved.data || !this.user) return;
+        const sound = this.data.sound;
+        this.data = { ...this.defaults(), ...saved.data, sound };
+        localStorage.setItem(this.key, JSON.stringify(this.data));
+        window.dispatchEvent(new Event('alfa-progress'));
+      }).catch((err) => {
         if (err.status === 401) Auth.expired();
       });
     }, 500);

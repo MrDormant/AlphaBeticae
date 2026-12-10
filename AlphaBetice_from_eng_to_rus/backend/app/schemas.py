@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import BaseModel, field_validator
 
 LOGIN_RE = re.compile(r"^[a-zA-Z0-9_.\-а-яА-ЯёЁ]{3,32}$")
-MIN_PASSWORD = 4
+MIN_PASSWORD = 6
 MAX_PASSWORD_BYTES = 72  # bcrypt учитывает только первые 72 байта
 
 

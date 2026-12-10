@@ -7,6 +7,7 @@ from ..cohort import list_snapshots, maybe_snapshot, remember_profile
 from ..config import MAX_PROGRESS_BYTES
 from ..database import get_db
 from ..models import Progress, User
+from ..progress_guard import sanitize_progress
 from ..schemas import AnalyticsOut, ProgressIn, ProgressOut, SnapshotOut, StatsOut
 from ..security import current_user
 from ..stats import summarize
@@ -23,13 +24,14 @@ def get_progress(user: User = Depends(current_user)):
 
 @router.put("/progress", response_model=ProgressOut)
 def save_progress(body: ProgressIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    if len(json.dumps(body.data, ensure_ascii=False).encode()) > MAX_PROGRESS_BYTES:
+    clean = sanitize_progress(body.data)
+    if len(json.dumps(clean, ensure_ascii=False).encode()) > MAX_PROGRESS_BYTES:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Слишком большой прогресс")
     if user.progress is None:
-        user.progress = Progress(data=body.data)
+        user.progress = Progress(data=clean)
     else:
-        user.progress.data = body.data
-    remember_profile(db, user.id, body.data)
+        user.progress.data = clean
+    remember_profile(db, user.id, clean)
     db.commit()
     db.refresh(user.progress)
     maybe_snapshot(db)
@@ -43,7 +45,7 @@ def get_stats(user: User = Depends(current_user)):
 
 
 @router.get("/analytics", response_model=AnalyticsOut)
-def analytics(db: Session = Depends(get_db)):
+def analytics(db: Session = Depends(get_db), _: User = Depends(current_user)):
     rows = list_snapshots(db)
     return AnalyticsOut(
         every_hours=5,

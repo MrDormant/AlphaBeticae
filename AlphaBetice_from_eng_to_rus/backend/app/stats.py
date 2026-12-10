@@ -46,8 +46,8 @@ def _speed_label(ms: float | None) -> str:
 def summarize(data: dict[str, Any] | None) -> dict[str, Any]:
     data = data or {}
     done = data.get("done") or {}
-    lessons_done = sum(1 for stars in done.values() if stars)
-    stars = sum(int(v or 0) for v in done.values())
+    lessons_done = min(LESSONS_TOTAL, sum(1 for stars in done.values() if stars))
+    stars = min(LESSONS_TOTAL * 3, sum(int(v or 0) for v in done.values()))
     sessions = ((data.get("metrics") or {}).get("sessions")) or []
     finished = [s for s in sessions if s.get("completed")]
     abandoned = [s for s in sessions if not s.get("completed")]

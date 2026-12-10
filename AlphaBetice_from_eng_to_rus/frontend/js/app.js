@@ -89,7 +89,7 @@ function renderAuth() {
     password.setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
     hint.textContent = m === 'login'
       ? L('Необязательно: войди, чтобы звёзды и кабинет сохранялись на любом устройстве.', 'Optional: sign in to keep stars and your profile on any device.')
-      : L('Придумай логин (от 3 символов) и пароль (от 4 символов). Прогресс с этого устройства попадёт в профиль.', 'Choose a login (3+ chars) and password (4+ chars). Progress from this device will merge into your profile.');
+      : L('Придумай логин (от 3 символов) и пароль (от 6 символов). Прогресс с этого устройства попадёт в профиль.', 'Choose a login (3+ chars) and password (6+ chars). Progress from this device will merge into your profile.');
     tabs.replaceChildren(
       h('button', { type: 'button', class: m === 'login' ? 'active' : '', onclick: () => setMode('login') }, L('Вход', 'Sign in')),
       h('button', { type: 'button', class: m === 'register' ? 'active' : '', onclick: () => setMode('register') }, L('Регистрация', 'Register')));
@@ -628,12 +628,15 @@ function profileTabs(info) {
         )),
         cohortTable(payload),
       );
-    }).catch(() => {
+    }).catch((err) => {
       loaded = false;
-      crowd.replaceChildren(h('p', { class: 'cabinet-lead' }, L(
-        'Общая таблица откроется, когда запущен сервер Алфабэтики.',
-        'The class table opens when the Alfabetica server is running.',
-      )));
+      const signedOut = err && err.status === 401;
+      crowd.replaceChildren(h('p', { class: 'cabinet-lead' }, signedOut
+        ? L('Войди, чтобы увидеть общие средние.', 'Sign in to see the class averages.')
+        : L(
+          'Общая таблица откроется, когда запущен сервер Алфабэтики.',
+          'The class table opens when the Alfabetica server is running.',
+        )));
     });
   };
   mineBtn.onclick = () => show(false);

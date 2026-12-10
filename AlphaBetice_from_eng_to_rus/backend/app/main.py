@@ -11,17 +11,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .cohort import cohort_loop
 from .config import FRONTEND_DIR, JWT_SECRET
+from .security import assert_jwt_secret
 from .database import engine, init_db
 from .routers import auth, progress
 
 logging.basicConfig(level=logging.INFO)
-log = logging.getLogger("alfabetica")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    if JWT_SECRET == "dev-secret-change-me":
-        log.warning("JWT_SECRET не задан, используется небезопасный ключ для разработки")
+    assert_jwt_secret(JWT_SECRET)
     init_db()
     task = asyncio.create_task(cohort_loop())
     yield
