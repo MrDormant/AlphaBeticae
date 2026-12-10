@@ -16,6 +16,8 @@ $env:JWT_SECRET = "change-me-to-a-long-random-string"
 
 Open **http://127.0.0.1:8001** (use another port if 8000 is taken by the RU→EN app).
 
+The server refuses to start while `JWT_SECRET` is missing, shorter than 32 characters, or still `dev-secret-change-me`. A new password is at least 6 characters. Tokens last one day and stop working after log out. Class averages are visible only after sign-in.
+
 ## Docker
 
 ```powershell

@@ -37,7 +37,6 @@ function HeroLisa() {
   const prompt = 'Tap 🔊';
   const lines = [
     { text: 'Молодец!', audio: 'assets/audio/fox/good.m4a' },
-    { text: 'What is right, what is wrong?', audio: 'assets/audio/fox/idle.m4a' },
     { text: 'Ох, ошибка!', audio: 'assets/audio/fox/wrong.m4a' },
   ];
 
@@ -60,10 +59,10 @@ function HeroLisa() {
       bubble.textContent = prompt;
       bubble.classList.add('hint');
     };
+    window.__alfaHero = voice;
+    if (window.ClipAudio) window.ClipAudio.hush();
     voice.onended = showPrompt;
     voice.onerror = showPrompt;
-    voice.pause();
-    try { voice.currentTime = 0; } catch (e) { /* ignore */ }
     if (typeof Store === 'undefined' || Store.data.sound) {
       voice.src = line.audio;
       voice.play().catch(showPrompt);

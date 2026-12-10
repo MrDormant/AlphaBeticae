@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import BaseModel, field_validator
 
 LOGIN_RE = re.compile(r"^[a-zA-Z0-9_.\-а-яА-ЯёЁ]{3,32}$")
-MIN_PASSWORD = 4
+MIN_PASSWORD = 6
 MAX_PASSWORD_BYTES = 72  # bcrypt учитывает только первые 72 байта
 
 
@@ -75,6 +75,29 @@ class ProgressOut(BaseModel):
     @classmethod
     def _utc(cls, v: datetime | None) -> datetime | None:
         return as_utc(v)
+
+
+class SnapshotOut(BaseModel):
+    taken_at: datetime
+    users: int
+    avg_reaction_ms: float | None = None
+    avg_answer_ms: float | None = None
+    avg_accuracy: float | None = None
+    avg_motivation: float | None = None
+    avg_lessons_done: float | None = None
+    avg_stars: float | None = None
+    avg_sessions: float | None = None
+    avg_cube_score: float | None = None
+
+    @field_validator("taken_at")
+    @classmethod
+    def _utc(cls, v: datetime) -> datetime:
+        return as_utc(v)
+
+
+class AnalyticsOut(BaseModel):
+    every_hours: int
+    snapshots: list[SnapshotOut]
 
 
 class StatsOut(BaseModel):

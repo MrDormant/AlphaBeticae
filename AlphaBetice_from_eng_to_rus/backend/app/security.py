@@ -25,9 +25,23 @@ def verify_password(password: str, password_hash: str | None) -> bool:
     return bcrypt.checkpw(candidate, (password_hash or _DUMMY_HASH).encode()) and password_hash is not None
 
 
+def assert_jwt_secret(secret: str) -> None:
+    if secret == "dev-secret-change-me" or len(secret) < 32:
+        raise RuntimeError(
+            "Задайте JWT_SECRET случайной строкой не короче 32 символов. "
+            "С учебным ключом сервер не запускается."
+        )
+
+
 def create_token(user: User) -> str:
     now = datetime.now(timezone.utc)
-    payload = {"sub": str(user.id), "login": user.login, "iat": now, "exp": now + timedelta(days=TOKEN_TTL_DAYS)}
+    payload = {
+        "sub": str(user.id),
+        "login": user.login,
+        "ver": int(user.token_version or 0),
+        "iat": now,
+        "exp": now + timedelta(days=TOKEN_TTL_DAYS),
+    }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
@@ -40,9 +54,10 @@ def current_user(
     try:
         payload = jwt.decode(creds.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         user_id = int(payload["sub"])
+        version = int(payload["ver"])
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Сессия устарела, войдите снова")
     user = db.get(User, user_id)
-    if user is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Пользователь не найден")
+    if user is None or version != int(user.token_version or 0):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Сессия устарела, войдите снова")
     return user

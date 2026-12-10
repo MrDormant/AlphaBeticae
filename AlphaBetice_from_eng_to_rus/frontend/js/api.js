@@ -92,12 +92,16 @@ const Auth = {
   },
 
   logout() {
+    const token = Api.token;
     clearTimeout(Store.syncTimer);
     Api.token = null;
     this.user = null;
     this.guest = true;
     localStorage.removeItem(this.lastUserKey);
     Store.load(null);
+    if (token) {
+      fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    }
   },
 
   expired() {

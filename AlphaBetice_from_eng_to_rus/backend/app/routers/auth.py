@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Progress, User
+from ..ratelimit import guard_auth
 from ..schemas import AuthOut, LoginIn, RegisterIn, UserOut
 from ..security import create_token, current_user, hash_password, verify_password
 
@@ -16,7 +17,8 @@ def auth_response(user: User) -> AuthOut:
 
 
 @router.post("/register", response_model=AuthOut, status_code=status.HTTP_201_CREATED)
-def register(body: RegisterIn, db: Session = Depends(get_db)):
+def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
+    guard_auth(request)
     user = User(login=body.login, password_hash=hash_password(body.password))
     user.progress = Progress(data={})
     db.add(user)
@@ -24,17 +26,25 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Такой логин уже занят")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Не удалось зарегистрироваться. Выберите другой логин или войдите.")
     db.refresh(user)
     return auth_response(user)
 
 
 @router.post("/login", response_model=AuthOut)
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+    guard_auth(request)
     user = db.scalar(select(User).where(User.login == body.login))
     if not verify_password(body.password, user.password_hash if user else None):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Неверный логин или пароль")
     return auth_response(user)
+
+
+@router.post("/logout")
+def logout(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    user.token_version = int(user.token_version or 0) + 1
+    db.commit()
+    return {"ok": True}
 
 
 @router.get("/me", response_model=UserOut)
