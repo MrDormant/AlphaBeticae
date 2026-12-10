@@ -2,12 +2,13 @@ from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from .config import JWT_ALGORITHM, JWT_SECRET, TOKEN_TTL_DAYS
 from .database import get_db
+from .errors import ApiError
 from .models import User
 
 bearer = HTTPBearer(auto_error=False)
@@ -25,11 +26,19 @@ def verify_password(password: str, password_hash: str | None) -> bool:
     return bcrypt.checkpw(candidate, (password_hash or _DUMMY_HASH).encode()) and password_hash is not None
 
 
+# Строки из README и .env.example. Их длина уже больше 32, поэтому одной проверки длины мало.
+PUBLISHED_JWT_SECRETS = {
+    "dev-secret-change-me",
+    "change-me-to-a-long-random-string",
+    "замените-на-длинную-случайную-строку",
+}
+
+
 def assert_jwt_secret(secret: str) -> None:
-    if secret == "dev-secret-change-me" or len(secret) < 32:
+    if not secret or secret.strip() in PUBLISHED_JWT_SECRETS or len(secret) < 32:
         raise RuntimeError(
-            "Задайте JWT_SECRET случайной строкой не короче 32 символов. "
-            "С учебным ключом сервер не запускается."
+            "Задайте свой JWT_SECRET случайной строкой не короче 32 символов. "
+            "Примеры из инструкции сервер не принимает."
         )
 
 
@@ -50,14 +59,14 @@ def current_user(
     db: Session = Depends(get_db),
 ) -> User:
     if creds is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Нужно войти")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "need_login", "Sign in to continue.")
     try:
         payload = jwt.decode(creds.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         user_id = int(payload["sub"])
         version = int(payload["ver"])
     except (jwt.PyJWTError, KeyError, ValueError):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Сессия устарела, войдите снова")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "session_expired", "Your session expired. Sign in again.")
     user = db.get(User, user_id)
     if user is None or version != int(user.token_version or 0):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Сессия устарела, войдите снова")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "session_expired", "Your session expired. Sign in again.")
     return user

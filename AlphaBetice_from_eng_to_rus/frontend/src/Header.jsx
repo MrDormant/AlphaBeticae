@@ -8,12 +8,6 @@ export default function Header() {
     Store.save();
   };
 
-  const toggleLessons = (e) => {
-    Store.data.unlockAll = e.target.checked;
-    Store.save();
-    Alfa.route();
-  };
-
   const logout = () => {
     Auth.logout();
     location.hash = '#/';
@@ -32,10 +26,6 @@ export default function Header() {
       <div className="vowel-banner">
         <span>Aа[a]</span><span>Oо[o]</span><span>Ээ[e]</span><span>Ыы[ɪ:]</span><span>Ии[ɪ]</span><span>Уу[u]</span>
       </div>
-      <label className="topbar-switch" title="For teachers and parents">
-        <input id="unlock-all" type="checkbox" checked={!!Store.data.unlockAll} onChange={toggleLessons} />
-        <span>All lessons</span>
-      </label>
       <div className="topbar-right">
         <div id="user-box" className="user-box">
           {user ? (
@@ -51,7 +41,7 @@ export default function Header() {
           )}
         </div>
         <span className="stars-total" title="My stars">★ <span id="stars-count">{Store.stars()}</span></span>
-        <button id="sound-toggle" className="icon-btn" type="button" title="Sound" onClick={toggleSound}>
+        <button id="sound-toggle" className="icon-btn" type="button" title="Sound" aria-label="Sound" onClick={toggleSound}>
           {soundOn ? '🔊' : '🔇'}
         </button>
       </div>

@@ -1262,11 +1262,10 @@ figcaption { font-weight: 900; font-size: 22px; }
 
 @media (max-width: 720px) {
   body { font-size: 17px; }
-  .vowel-banner { display: none; }
-  .topbar-switch span { display: none; }
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .vowel-banner { flex: 1 1 100%; justify-content: flex-start; font-size: 15px; gap: 8px; }
   .hero-block, .auth { grid-template-columns: 1fr; }
   .auth-img { max-height: 200px; }
-  .user-name { display: none; }
   .hero-block h1 { font-size: 30px; }
   .hero-img { max-height: none; }
   .games { grid-template-columns: 1fr; }

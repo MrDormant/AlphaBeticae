@@ -1,4 +1,5 @@
 // ALFABETICA · FROM ENGLISH TO RUSSIAN · STARTER (Ю.О. Чумакова et al.)
+window.__REACT_HOME__ = true;
 window.BOOK = (() => {
   const direction = 'en-ru';
   // Book header: Aа[a] Oо[o] Ээ[e] Ыы[ɪ:] Ии[ɪ] Уу[u]
@@ -21,6 +22,7 @@ window.BOOK = (() => {
     SA: 'assets/audio/syl/sa.m4a', SO: 'assets/audio/syl/so.m4a', SE: 'assets/audio/syl/se.m4a',
     SI: 'assets/audio/syl/si.m4a', SU: 'assets/audio/syl/su.m4a',
   };
+  // KE, KY and SY have no recording in this voice. Those syllables fall back to speech.
   const syl = (en, ru, tip) => VOWEL.map((v) => ({
     ru: ru + v.cyr, en: en + v.key, pair: v.pair, sound: tip + v.ipa, say: 'ru',
     audio: SYL_AUDIO[en + v.key] || null,
@@ -57,6 +59,7 @@ window.BOOK = (() => {
     E: 'assets/audio/vowels/e.m4a',
     I: 'assets/audio/vowels/i.m4a',
     U: 'assets/audio/vowels/u.m4a',
+    Y: 'assets/audio/vowels/y.wav',
   };
   const chantVowels = VOWEL.map((v) => ({
     en: v.key, pair: v.pair, sound: v.sound, ru: v.say, note: v.note,

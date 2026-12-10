@@ -230,6 +230,12 @@ Ex.vowelChant = (ctx) => {
 
 // ---------- Печать ----------
 
+function escHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
 const Printer = {
   open(title, body, extraCss = '') {
     const w = window.open('', '_blank');
@@ -237,7 +243,7 @@ const Printer = {
     const enRu = BOOK.direction === 'en-ru';
     const printLabel = enRu ? '🖨 Print' : '🖨 Печать';
     const foot = enRu ? 'ALFABETICA · STARTER (EN → RU)' : 'АЛФАБЭТИКА · по пособию Ю.О. Чумаковой';
-    w.document.write(`<!DOCTYPE html><html lang="${enRu ? 'en' : 'ru'}"><head><meta charset="utf-8"><title>${title}</title>
+    w.document.write(`<!DOCTYPE html><html lang="${enRu ? 'en' : 'ru'}"><head><meta charset="utf-8"><title>${escHtml(title)}</title>
       <style>
         @page { size: A4; margin: 14mm; }
         body { font-family: Nunito, Arial, sans-serif; color: #263238; margin: 0; }
@@ -262,7 +268,10 @@ const Printer = {
   },
 
   colorText(text) {
-    return [...text].map((ch) => (/[AEIOUaeiou]/.test(ch) ? `<span class="v">${ch}</span>` : ch)).join('');
+    return [...text].map((ch) => {
+      const safe = escHtml(ch);
+      return /[AEIOUaeiou]/.test(ch) ? `<span class="v">${safe}</span>` : safe;
+    }).join('');
   },
 
   propis(title, lines) {
@@ -273,21 +282,21 @@ const Printer = {
     const sub = BOOK.direction === 'en-ru'
       ? 'Trace the gray letters; on the blank line, write them yourself. Vowels can be red!'
       : 'Обведи серые буквы, а на пустой строчке напиши сам. Гласные можно писать красным!';
-    this.open(title, `<h1>${title}</h1><div class="sub">${sub}</div>${rows}`);
+    this.open(title, `<h1>${escHtml(title)}</h1><div class="sub">${sub}</div>${rows}`);
   },
 
   wordGrid(title, cfg) {
-    const words = cfg.words.map((w) => `<span class="w">${w}</span>`).join(' ');
+    const words = cfg.words.map((w) => `<span class="w">${escHtml(w)}</span>`).join(' ');
     let grid;
     if (cfg.text) {
-      grid = `<div class="snake">${[...cfg.text].map((c) => `<span>${c}</span>`).join('')}</div>`;
+      grid = `<div class="snake">${[...cfg.text].map((c) => `<span>${escHtml(c)}</span>`).join('')}</div>`;
     } else {
-      grid = `<table class="grid">${cfg.rows.map((r) => `<tr>${[...r].map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+      grid = `<table class="grid">${cfg.rows.map((r) => `<tr>${[...r].map((c) => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</table>`;
     }
     const sub = BOOK.direction === 'en-ru'
       ? 'Find the words and color them with crayons.'
       : 'Найди слова и раскрась их цветными карандашами.';
-    this.open(title, `<h1>${title}</h1><div class="sub">${sub}</div>
+    this.open(title, `<h1>${escHtml(title)}</h1><div class="sub">${sub}</div>
       <div class="words">${words}</div>${grid}`, `
       .words { margin-bottom: 14px; } .w { display: inline-block; border: 1.5px solid #cfd8dc; border-radius: 999px; padding: 3px 10px; margin: 3px; font-weight: 700; }
       .grid { border-collapse: collapse; } .grid td { width: 52px; height: 52px; border: 1.5px solid #90a4ae; text-align: center; font-size: 30px; font-weight: 700; }
@@ -299,7 +308,7 @@ const Printer = {
     const sub = BOOK.direction === 'en-ru'
       ? 'Cut along the outline, fold on the lines, and glue the cube.'
       : 'Вырежи по контуру, согни по линиям и склей кубик.';
-    this.open(title, `<h1>${title}</h1><div class="sub">${sub}</div><img src="${abs}" style="width:100%;">`);
+    this.open(title, `<h1>${escHtml(title)}</h1><div class="sub">${sub}</div><img src="${escHtml(abs)}" style="width:100%;">`);
   },
 };
 

@@ -60,7 +60,7 @@ def sanitize_progress(data: dict | None) -> dict:
         "done": done,
         "dates": dates,
         "name": name[:32] if isinstance(name, str) else "",
-        "unlockAll": bool(raw.get("unlockAll")),
+        "unlockAll": False,
         "sound": raw.get("sound") is not False,
         "cubeScore": _bounded_int(raw.get("cubeScore") or 0, 0, CUBE_MAX) or 0,
         "metrics": {"sessions": sessions},

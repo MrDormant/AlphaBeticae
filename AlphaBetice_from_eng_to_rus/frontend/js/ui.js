@@ -263,6 +263,9 @@ const Store = {
         window.dispatchEvent(new Event('alfa-progress'));
       }).catch((err) => {
         if (err.status === 401) Auth.expired();
+        else toast(typeof L === 'function'
+          ? L('Не удалось сохранить на сервер. На этом устройстве прогресс на месте.', 'Could not save to the server. Progress on this device is still here.')
+          : 'Could not save to the server. Progress on this device is still here.');
       });
     }, 500);
   },

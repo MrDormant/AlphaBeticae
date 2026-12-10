@@ -22,7 +22,7 @@ function wordPool(lessonId) {
 }
 
 function isUnlocked(index) {
-  if (Store.data.unlockAll || index === 0) return true;
+  if (index === 0) return true;
   return !!Store.data.done[COURSE[index - 1].id];
 }
 
@@ -353,7 +353,7 @@ function renderProfile() {
       stat('📚', `${passed.length} / ${COURSE.length}`, L('уроков пройдено', 'lessons completed')),
       stat('🔤', learned.length, L('букв в команде', 'letters in team')),
       stat('🎲', Store.data.cubeScore || 0, L('ответов в кубиках', 'cube answers'))),
-    profileTabs(summarizeLearning(Store.data)),
+    profileTabs(),
     h('div', { class: 'total-progress' },
       h('div', { class: 'tp-label' }, L(`Пройдено ${percent}% Алфабэтики`, `${percent}% of Starter completed`)),
       h('div', { class: 'progress-bar big' }, h('div', { class: 'progress-fill', style: { width: percent + '%' } }))),
@@ -484,76 +484,10 @@ function lessonSteps(lesson) {
   return insertPoem(lesson, steps);
 }
 
-function avgNums(values) {
-  const nums = values.filter((v) => typeof v === 'number' && v >= 0);
-  if (!nums.length) return null;
-  return nums.reduce((a, b) => a + b, 0) / nums.length;
-}
-
-function motivationLabel(score) {
-  if (score >= 80) return L('Горит желанием учиться', 'Eager to learn');
-  if (score >= 55) return L('Занимается с интересом', 'Learning with interest');
-  if (score >= 30) return L('Потихоньку входит во вкус', 'Warming up');
-  return L('Нужна поддержка и похвала', 'Needs praise and support');
-}
-
-function reactionLabel(ms) {
-  if (ms == null) return L('Пока мало данных', 'Not enough data yet');
-  if (ms < 1200) return L('Молниеносная', 'Lightning-fast');
-  if (ms < 3000) return L('Живая', 'Lively');
-  if (ms < 6000) return L('Спокойная', 'Calm');
-  return L('Вдумчивая', 'Thoughtful');
-}
-
-function speedLabel(ms) {
-  if (ms == null) return L('Пока мало данных', 'Not enough data yet');
-  if (ms < 2500) return L('Отвечает очень быстро', 'Answers very quickly');
-  if (ms < 6000) return L('В своём уверенном темпе', 'Steady, confident pace');
-  return L('Не спешит, думает', 'Takes time to think');
-}
-
 function formatMs(ms) {
   if (ms == null) return '';
   const sec = ms / 1000;
   return sec < 10 ? `${sec.toFixed(1)} s` : `${Math.round(sec)} s`;
-}
-
-function summarizeLearning(data) {
-  const total = COURSE.length;
-  const done = (data && data.done) || {};
-  const lessonsDone = Object.values(done).filter(Boolean).length;
-  const sessions = ((data && data.metrics && data.metrics.sessions) || []);
-  const finished = sessions.filter((s) => s.completed);
-  const abandoned = sessions.filter((s) => !s.completed);
-  const reactions = sessions.map((s) => s.avgReactionMs).filter(Boolean);
-  const answers = sessions.map((s) => s.avgAnswerMs).filter(Boolean);
-  const corrects = sessions.reduce((a, s) => a + (s.corrects || 0), 0);
-  const mistakes = sessions.reduce((a, s) => a + (s.mistakes || 0), 0);
-  const attempts = corrects + mistakes;
-  const accuracy = attempts ? corrects / attempts : null;
-
-  let score = 35;
-  if (total) score += 30 * (lessonsDone / total);
-  if (accuracy != null) score += 20 * accuracy;
-  if (finished.length) score += 10;
-  if (abandoned.length && abandoned.length > finished.length) score -= 12;
-  const avgDur = avgNums(finished.map((s) => s.durationMs || 0));
-  if (finished.length && avgDur && avgDur > 90000) score += 8;
-  score = Math.max(0, Math.min(100, Math.round(score)));
-
-  const reactionMs = avgNums(reactions);
-  const answerMs = avgNums(answers);
-  return {
-    lessonsDone,
-    lessonsTotal: total,
-    motivationScore: score,
-    motivationLabel: motivationLabel(score),
-    reactionMs: reactionMs == null ? null : Math.round(reactionMs),
-    reactionLabel: reactionLabel(reactionMs),
-    answerMs: answerMs == null ? null : Math.round(answerMs),
-    speedLabel: speedLabel(answerMs),
-    sessions: sessions.length,
-  };
 }
 
 function formatWhen(iso) {
@@ -588,14 +522,13 @@ function cohortTable(payload) {
       'No class snapshot yet. The first row appears after someone saves progress in an account. After that, a new row is added every 5 hours.',
     ));
   }
-  const ru = ['Когда', 'Учеников', 'Реакция', 'Скорость ответа', 'Точность', 'Мотивация', 'Уроки', 'Звёзды', 'Кубики'];
-  const en = ['When', 'Students', 'Reaction', 'Answer speed', 'Accuracy', 'Motivation', 'Lessons', 'Stars', 'Cubes'];
+  const ru = ['Когда', 'Реакция', 'Скорость ответа', 'Точность', 'Мотивация', 'Уроки', 'Звёзды', 'Кубики'];
+  const en = ['When', 'Reaction', 'Answer speed', 'Accuracy', 'Motivation', 'Lessons', 'Stars', 'Cubes'];
   return h('div', { class: 'cohort-wrap' },
     h('table', { class: 'cohort' },
       h('thead', null, h('tr', null, ru.map((label, i) => h('th', null, L(label, en[i]))))),
       h('tbody', null, rows.map((row) => h('tr', null,
         h('td', null, formatWhen(row.taken_at)),
-        h('td', null, String(row.users)),
         h('td', null, formatAvgMs(row.avg_reaction_ms)),
         h('td', null, formatAvgMs(row.avg_answer_ms)),
         h('td', null, formatPct(row.avg_accuracy)),
@@ -605,13 +538,48 @@ function cohortTable(payload) {
         h('td', null, formatNum(row.avg_cube_score, 0)))))));
 }
 
-function profileTabs(info) {
-  const personal = h('div', { class: 'profile-pane' }, cabinetBlock(info));
+function cabinetFromStats(stats) {
+  return cabinetBlock({
+    motivationLabel: stats.motivation_label,
+    motivationScore: stats.motivation_score,
+    reactionLabel: stats.reaction_label,
+    reactionMs: stats.reaction_ms,
+    speedLabel: stats.speed_label,
+    answerMs: stats.answer_ms,
+    lessonsDone: stats.lessons_done,
+    lessonsTotal: stats.lessons_total,
+    sessions: stats.sessions,
+  });
+}
+
+function guestCabinet() {
+  return h('div', { class: 'cabinet' },
+    h('h2', { class: 'step-title' }, L('Как ты учишься', 'How you learn')),
+    h('p', { class: 'cabinet-lead' }, L(
+      'Звёзды на этом устройстве уже видны выше. Мотивация считается на сервере после входа, одной формулой для всех.',
+      'Stars on this device are shown above. Motivation is calculated on the server after you sign in, with one formula for everyone.',
+    )));
+}
+
+function profileTabs() {
+  const personal = h('div', { class: 'profile-pane' });
   const crowd = h('div', { class: 'profile-pane' });
   crowd.hidden = true;
   let loaded = false;
   const mineBtn = h('button', { type: 'button', class: 'active' }, L('Как ты учишься', 'How you learn'));
-  const crowdBtn = h('button', { type: 'button' }, 'Общая аналитика учебы');
+  const crowdBtn = h('button', { type: 'button', title: 'Class learning averages' }, 'Общая аналитика учебы');
+  if (!Auth.user) {
+    personal.append(guestCabinet());
+  } else {
+    personal.append(h('p', { class: 'cabinet-lead' }, L('Считаю кабинет…', 'Loading your profile…')));
+    Api.request('GET', '/api/stats').then((stats) => {
+      personal.replaceChildren(cabinetFromStats(stats));
+    }).catch((err) => {
+      personal.replaceChildren(h('p', { class: 'cabinet-lead' }, err && err.status === 401
+        ? L('Войди, чтобы увидеть кабинет.', 'Sign in to see this profile.')
+        : L('Кабинет откроется, когда запущен сервер Алфабэтики.', 'The profile opens when the Alfabetica server is running.')));
+    });
+  }
   const show = (crowdOn) => {
     personal.hidden = crowdOn;
     crowd.hidden = !crowdOn;
@@ -621,6 +589,14 @@ function profileTabs(info) {
     loaded = true;
     crowd.replaceChildren(h('p', { class: 'cabinet-lead' }, L('Считаю общий срез…', 'Loading the class snapshot…')));
     Api.request('GET', '/api/analytics').then((payload) => {
+      if (payload && payload.available === false) {
+        const need = payload.min_users || 5;
+        crowd.replaceChildren(h('p', { class: 'cabinet-lead' }, L(
+          `Общие средние откроются, когда аккаунтов с прогрессом будет не меньше ${need}. Так один результат не виден остальным.`,
+          `Class averages open once at least ${need} students have saved progress, so one child's result stays private.`,
+        )));
+        return;
+      }
       crowd.replaceChildren(
         h('p', { class: 'cabinet-lead' }, L(
           'Средние значения всех учеников с аккаунтом. Новая строка добавляется раз в 5 часов.',
@@ -1127,7 +1103,8 @@ function renderAlphabet() {
       'The alphabet printed in the book. Red letters are vowels, blue letters are consonants, Ъ and Ь are signs. Tap a letter to hear it.')),
     h('div', { class: 'abc' }, BOOK.alphabet.map(([up, low, kind]) => h('button', {
       class: 'abc-cell ' + kind, type: 'button',
-      onclick: () => Speech.say(up, 'ru'),
+      'aria-label': up,
+      onclick: () => playRussianLetter(up),
     }, h('span', { class: 'abc-l' }, up + low)))),
     h('img', { class: 'lesson-img', src: img('lesson5'), alt: '' })));
 }

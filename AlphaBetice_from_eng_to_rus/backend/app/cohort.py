@@ -13,6 +13,7 @@ log = logging.getLogger("alfabetica")
 
 EVERY = timedelta(hours=5)
 CHECK_SECONDS = 15 * 60
+MIN_COHORT_USERS = 5
 
 
 def _aware(value: datetime | None) -> datetime | None:
@@ -53,14 +54,15 @@ def _backfill(db: Session) -> None:
 
 
 def maybe_snapshot(db: Session) -> CohortSnapshot | None:
+    _backfill(db)
+    rows = list(db.scalars(select(ProfileStats)))
+    if len(rows) < MIN_COHORT_USERS:
+        db.commit()
+        return None
     last = db.scalar(select(CohortSnapshot).order_by(CohortSnapshot.taken_at.desc()))
     now = datetime.now(timezone.utc)
     taken = _aware(last.taken_at) if last else None
-    if taken is not None and now - taken < EVERY:
-        return None
-    _backfill(db)
-    rows = list(db.scalars(select(ProfileStats)))
-    if not rows:
+    if taken is not None and now - taken < EVERY and (last.users or 0) >= MIN_COHORT_USERS:
         db.commit()
         return None
     snap = CohortSnapshot(

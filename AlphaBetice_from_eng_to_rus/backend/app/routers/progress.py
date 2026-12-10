@@ -1,12 +1,14 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..cohort import list_snapshots, maybe_snapshot, remember_profile
+from ..cohort import MIN_COHORT_USERS, list_snapshots, maybe_snapshot, remember_profile
 from ..config import MAX_PROGRESS_BYTES
 from ..database import get_db
-from ..models import Progress, User
+from ..errors import ApiError
+from ..models import ProfileStats, Progress, User
 from ..progress_guard import sanitize_progress
 from ..schemas import AnalyticsOut, ProgressIn, ProgressOut, SnapshotOut, StatsOut
 from ..security import current_user
@@ -26,7 +28,7 @@ def get_progress(user: User = Depends(current_user)):
 def save_progress(body: ProgressIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     clean = sanitize_progress(body.data)
     if len(json.dumps(clean, ensure_ascii=False).encode()) > MAX_PROGRESS_BYTES:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Слишком большой прогресс")
+        raise ApiError(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "payload_too_large", "That progress is too large to save.")
     if user.progress is None:
         user.progress = Progress(data=clean)
     else:
@@ -44,10 +46,30 @@ def get_stats(user: User = Depends(current_user)):
     return StatsOut(**summarize(data or {}))
 
 
+def _public_snapshot(row) -> SnapshotOut:
+    # Число учеников остаётся в базе и не уходит в браузер.
+    return SnapshotOut(
+        taken_at=row.taken_at,
+        avg_reaction_ms=row.avg_reaction_ms,
+        avg_answer_ms=row.avg_answer_ms,
+        avg_accuracy=row.avg_accuracy,
+        avg_motivation=row.avg_motivation,
+        avg_lessons_done=row.avg_lessons_done,
+        avg_stars=row.avg_stars,
+        avg_sessions=row.avg_sessions,
+        avg_cube_score=row.avg_cube_score,
+    )
+
+
 @router.get("/analytics", response_model=AnalyticsOut)
 def analytics(db: Session = Depends(get_db), _: User = Depends(current_user)):
-    rows = list_snapshots(db)
+    people = db.scalar(select(func.count()).select_from(ProfileStats)) or 0
+    if people < MIN_COHORT_USERS:
+        return AnalyticsOut(every_hours=5, available=False, min_users=MIN_COHORT_USERS, snapshots=[])
+    rows = [row for row in list_snapshots(db) if row.users >= MIN_COHORT_USERS]
     return AnalyticsOut(
         every_hours=5,
-        snapshots=[SnapshotOut.model_validate(row, from_attributes=True) for row in rows],
+        available=True,
+        min_users=MIN_COHORT_USERS,
+        snapshots=[_public_snapshot(row) for row in rows],
     )

@@ -1,5 +1,19 @@
 const msg = (ru, en) => (typeof BOOK !== 'undefined' && BOOK.direction === 'en-ru' ? en : ru);
 
+const ERROR_TEXT = {
+  password_short: ['Пароль должен быть не короче 6 символов.', 'Password must be at least 6 characters.'],
+  password_long: ['Пароль слишком длинный.', 'That password is too long.'],
+  login_invalid: ['Логин: от 3 до 32 символов — буквы, цифры, точка, дефис или подчёркивание.', 'Use 3 to 32 characters: letters, digits, dot, hyphen, or underscore.'],
+  missing_fields: ['Заполните логин и пароль.', 'Enter a login and a password.'],
+  bad_payload: ['Неверный формат данных.', 'Those fields are not in the right format.'],
+  bad_credentials: ['Неверный логин или пароль.', 'Wrong login or password.'],
+  register_failed: ['Не удалось зарегистрироваться. Выберите другой логин или войдите.', 'Could not register. Choose another login or sign in.'],
+  rate_limited: ['Слишком много попыток. Подождите десять минут.', 'Too many attempts. Wait ten minutes.'],
+  need_login: ['Нужно войти.', 'Sign in to continue.'],
+  session_expired: ['Сессия устарела, войдите снова.', 'Your session expired. Sign in again.'],
+  payload_too_large: ['Слишком большой прогресс.', 'That progress is too large to save.'],
+};
+
 const Api = {
   tokenKey: 'alfabetica-enru-token',
   get token() { return localStorage.getItem(this.tokenKey); },
@@ -20,8 +34,10 @@ const Api = {
     }
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error(json.error || (typeof json.detail === 'string' ? json.detail : msg('Ошибка сервера', 'Server error')));
+      const pair = ERROR_TEXT[json.code];
+      const err = new Error(pair ? msg(pair[0], pair[1]) : msg('Ошибка сервера', 'Something went wrong. Try again.'));
       err.status = res.status;
+      err.code = json.code || '';
       throw err;
     }
     return json;

@@ -67,8 +67,6 @@ def summarize(data: dict[str, Any] | None) -> dict[str, Any]:
         score += 10
     if abandoned and len(abandoned) > len(finished):
         score -= 12
-    if finished and _avg([s.get("durationMs") or 0 for s in finished]) and (_avg([s.get("durationMs") or 0 for s in finished]) or 0) > 90_000:
-        score += 8
     score = max(0, min(100, round(score)))
 
     reaction_ms = _avg(reactions)

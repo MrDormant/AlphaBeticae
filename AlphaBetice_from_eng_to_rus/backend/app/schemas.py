@@ -28,16 +28,16 @@ class RegisterIn(LoginIn):
     @classmethod
     def _check_login(cls, v: str) -> str:
         if not LOGIN_RE.match(v):
-            raise ValueError("Логин: от 3 до 32 символов — буквы, цифры, точка, дефис или подчёркивание")
+            raise ValueError("login_invalid")
         return v
 
     @field_validator("password")
     @classmethod
     def _check_password(cls, v: str) -> str:
         if len(v) < MIN_PASSWORD:
-            raise ValueError(f"Пароль должен быть не короче {MIN_PASSWORD} символов")
+            raise ValueError("password_short")
         if len(v.encode()) > MAX_PASSWORD_BYTES:
-            raise ValueError("Пароль слишком длинный")
+            raise ValueError("password_long")
         return v
 
 
@@ -79,7 +79,7 @@ class ProgressOut(BaseModel):
 
 class SnapshotOut(BaseModel):
     taken_at: datetime
-    users: int
+    users: int | None = None
     avg_reaction_ms: float | None = None
     avg_answer_ms: float | None = None
     avg_accuracy: float | None = None
@@ -97,6 +97,8 @@ class SnapshotOut(BaseModel):
 
 class AnalyticsOut(BaseModel):
     every_hours: int
+    available: bool
+    min_users: int
     snapshots: list[SnapshotOut]
 
 

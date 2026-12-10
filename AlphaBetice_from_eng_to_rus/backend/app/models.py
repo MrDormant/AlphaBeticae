@@ -48,6 +48,16 @@ class ProfileStats(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class AuthHit(Base):
+    """Попытка входа. Нужна, чтобы лимит переживал перезапуск сервера."""
+
+    __tablename__ = "auth_hits"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bucket: Mapped[str] = mapped_column(String(80), index=True)
+    at: Mapped[float] = mapped_column(Float, index=True)
+
+
 class CohortSnapshot(Base):
     """Усреднение всех учеников. Новая строка появляется не чаще чем раз в 5 часов."""
 

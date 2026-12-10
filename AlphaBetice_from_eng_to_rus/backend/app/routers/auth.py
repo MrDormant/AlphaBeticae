@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..errors import ApiError
 from ..models import Progress, User
 from ..ratelimit import guard_auth
 from ..schemas import AuthOut, LoginIn, RegisterIn, UserOut
@@ -18,7 +19,7 @@ def auth_response(user: User) -> AuthOut:
 
 @router.post("/register", response_model=AuthOut, status_code=status.HTTP_201_CREATED)
 def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
-    guard_auth(request)
+    guard_auth(request, body.login, db)
     user = User(login=body.login, password_hash=hash_password(body.password))
     user.progress = Progress(data={})
     db.add(user)
@@ -26,17 +27,17 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Не удалось зарегистрироваться. Выберите другой логин или войдите.")
+        raise ApiError(status.HTTP_400_BAD_REQUEST, "register_failed", "Could not register. Choose another login or sign in.")
     db.refresh(user)
     return auth_response(user)
 
 
 @router.post("/login", response_model=AuthOut)
 def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
-    guard_auth(request)
+    guard_auth(request, body.login, db)
     user = db.scalar(select(User).where(User.login == body.login))
     if not verify_password(body.password, user.password_hash if user else None):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Неверный логин или пароль")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "bad_credentials", "Wrong login or password.")
     return auth_response(user)
 
 

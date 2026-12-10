@@ -151,15 +151,29 @@ const Fox = {
     return 'assets/audio/' + src;
   },
 
-  _bubbleFor(item) {
-    if (!item) return 'Lisa is quiet — turn the sound on 🔊';
-    if (item.kind === 'vowel') {
-      return `Vowel <b class="fox-v fox-v-big">${item.en}</b> <span class="fox-ru">${item.ru}</span>`;
+  _fillBubble(node, item, prefix) {
+    if (!node) return;
+    node.replaceChildren();
+    if (prefix) {
+      node.append(document.createTextNode(prefix));
+      node.append(document.createElement('br'));
     }
-    if (item.kind === 'syl') {
-      return `Syllable <b class="fox-v">${item.en}</b><br><span class="fox-ru">${item.ru}</span>`;
+    if (!item) {
+      node.append(document.createTextNode('Lisa is quiet — turn the sound on'));
+      return;
     }
-    return `Word <b class="fox-v">${item.en}</b><br><span class="fox-ru">${item.ru}</span>`;
+    const label = item.kind === 'vowel' ? 'Vowel ' : item.kind === 'syl' ? 'Syllable ' : 'Word ';
+    node.append(document.createTextNode(label));
+    const strong = document.createElement('b');
+    strong.className = item.kind === 'vowel' ? 'fox-v fox-v-big' : 'fox-v';
+    strong.textContent = item.en || '';
+    node.append(strong);
+    if (item.kind === 'vowel') node.append(document.createTextNode(' '));
+    else node.append(document.createElement('br'));
+    const ru = document.createElement('span');
+    ru.className = 'fox-ru';
+    ru.textContent = item.ru || '';
+    node.append(ru);
   },
 
   _playItem(item) {
@@ -296,9 +310,9 @@ const Fox = {
     this.runner.style.setProperty('--fox-lean', `${lean}deg`);
   },
 
-  _showBubble(html, ms = 3800) {
+  _showBubble(item, ms = 3800, prefix = '') {
     if (!this.bubble) return;
-    this.bubble.innerHTML = html;
+    this._fillBubble(this.bubble, item, prefix);
     this.bubble.classList.add('show');
     clearTimeout(this._bubbleT);
     this._bubbleT = setTimeout(() => this.bubble.classList.remove('show'), ms);
@@ -314,14 +328,13 @@ const Fox = {
       item = this._pick({ syllableBias: manual ? 0.22 : 0.4, allowWord: true });
     }
     if (!item) return;
-    const html = this._bubbleFor(item);
     if (intoLesson && this.lessonBubble) {
-      this.lessonBubble.innerHTML = html;
+      this._fillBubble(this.lessonBubble, item);
       this.lessonBubble.classList.add('show');
       clearTimeout(this._lessonBubbleT);
       this._lessonBubbleT = setTimeout(() => this.lessonBubble?.classList.remove('show'), 4000);
     } else {
-      this._showBubble(html, manual ? 4000 : 3200);
+      this._showBubble(item, manual ? 4000 : 3200);
     }
     this._playItem(item);
   },
@@ -329,10 +342,7 @@ const Fox = {
   vowelTrick() {
     const item = this._pickVowelOrSyl();
     if (!item) return;
-    this._showBubble(
-      `Repeat!<br>${this._bubbleFor(item)}`,
-      4500,
-    );
+    this._showBubble(item, 4500, 'Repeat!');
     this.runner.classList.add('fox-hop');
     clearTimeout(this._hopT);
     this._hopT = setTimeout(() => this.runner?.classList.remove('fox-hop'), 520);
@@ -544,7 +554,7 @@ const Fox = {
     const hello = this._clipPool.find((x) => x.en === 'ANNA' || x.en === 'HELLO');
     const item = hello && Math.random() > 0.35 ? hello : this._pick({ syllableBias: 0.4, allowWord: true });
     if (item) {
-      this._showBubble(`★ ${this._bubbleFor(item)}`, 3000);
+      this._showBubble(item, 3000, '★');
       this._playItem(item);
     }
     const reverse = Math.random() > 0.45;
